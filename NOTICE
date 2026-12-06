@@ -1,4 +1,12 @@
 Sketchover
-Copyright 2026 ProAnimaStudio (Ian Panaev)
+Copyright 2026 ProAnima Studio (Ian Panaev)
 
 This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+It includes third-party work:
+
+- Inter, Sora and JetBrains Mono fonts (src/brand/fonts/), SIL Open Font License 1.1.
+  The licence text and the copyright line of each font are in src/brand/fonts/OFL-*.txt.
+- Interface icons drawn after the Lucide icon set (https://lucide.dev), ISC License.
+  Copyright (c) for portions of Lucide are held by Cole Bemis 2013-2022 as part of Feather (MIT).
+  All other copyright (c) for Lucide are held by Lucide Contributors 2022.

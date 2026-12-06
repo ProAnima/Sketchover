@@ -124,4 +124,4 @@ Tauri 2 (Rust) for the system side, plain JavaScript modules for the canvas, no 
 
 ## License
 
-[Apache License 2.0](LICENSE) © 2026 [ProAnimaStudio](https://github.com/ProAnima), made by Ian Panaev. Free to use, modify and distribute, including commercially, keeping the [NOTICE](NOTICE).
+[Apache License 2.0](LICENSE) © 2026 [ProAnima Studio](https://github.com/ProAnima), made by Ian Panaev. Free to use, modify and distribute, including commercially, keeping the [NOTICE](NOTICE).

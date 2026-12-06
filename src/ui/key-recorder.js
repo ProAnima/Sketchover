@@ -3,6 +3,7 @@
 import { comboFromEvent } from '../core/keymap.js';
 import { t } from '../i18n/index.js';
 import { isMac } from './keys.js';
+import { icon } from './icons.js';
 
 const note = document.querySelector('#keys-note');
 let recording = null; // кнопка, которая ждёт сочетание
@@ -52,9 +53,10 @@ export function recordButton(label, onCombo) {
   return button;
 }
 
-/** Маленькая кнопка в строке: ↺ — вернуть по умолчанию, ✕ — убрать клавишу. */
-export function rowButton(text, title, onClick) {
-  const b = el('button', 'text key-reset', text);
+/** Маленькая кнопка-иконка в строке: rotate-ccw — вернуть по умолчанию, x — убрать клавишу. */
+export function rowButton(iconName, title, onClick) {
+  const b = el('button', 'text key-reset');
+  b.append(icon(iconName));
   b.title = title;
   b.addEventListener('click', onClick);
   return b;

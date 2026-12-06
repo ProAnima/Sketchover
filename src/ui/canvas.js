@@ -2,6 +2,7 @@ import { state, BOARDS } from '../core/state.js';
 import { fadeAlpha } from '../core/fade.js';
 import { selected, isBox, canRotate, bounds, strokeWidth, setTextMeasurer, ROTATE_HANDLE_OFFSET } from '../core/shapes.js';
 import { drawShape, enterShape } from './shapes-draw.js';
+import { token } from './theme.js';
 
 export const canvas = document.querySelector('#board');
 const ctx = canvas.getContext('2d');
@@ -14,7 +15,7 @@ setTextMeasurer((font, line) => {
 
 function drawSelection(s) {
   ctx.save();
-  ctx.strokeStyle = '#0a84ff';
+  ctx.strokeStyle = token('--pa-accent');
   ctx.lineWidth = 1.5;
   ctx.setLineDash([6, 4]);
   if (!isBox(s)) {
@@ -31,7 +32,7 @@ function drawSelection(s) {
   const hh = s.h / 2;
   ctx.strokeRect(-hw - 6, -hh - 6, s.w + 12, s.h + 12);
   ctx.setLineDash([]);
-  ctx.fillStyle = '#fff';
+  ctx.fillStyle = token('--pa-ink');
   ctx.fillRect(hw - 5, hh - 5, 10, 10);
   ctx.strokeRect(hw - 5, hh - 5, 10, 10);
   if (canRotate(s)) {

@@ -3,6 +3,7 @@ import { t } from '../i18n/index.js';
 import { api } from './api.js';
 import { finishEdit } from './editor.js';
 import { render } from './canvas.js';
+import { icon } from './icons.js';
 
 const dock = document.querySelector('#dock');
 
@@ -15,7 +16,9 @@ export function syncPassThrough() {
 new ResizeObserver(syncPassThrough).observe(dock);
 
 export function relabelMode() {
-  document.querySelector('#mode').textContent = t(state.mode === 'draw' ? 'mode.draw' : 'mode.pass');
+  const draw = state.mode === 'draw';
+  // Режим назван словом; иконка — тот же смысл знаком: карандаш или клик сквозь холст.
+  document.querySelector('#mode').replaceChildren(icon(draw ? 'pencil' : 'mouse-pointer-click'), t(draw ? 'mode.draw' : 'mode.pass'));
 }
 
 export function setMode(mode) {

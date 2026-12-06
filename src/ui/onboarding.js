@@ -5,6 +5,7 @@
 import { t, isRtl } from '../i18n/index.js';
 import { formatKeys, formatModifierKey, isMac } from './keys.js';
 import { firstKeyText, groupKeysText } from './shortcuts.js';
+import { icon } from './icons.js';
 
 const $ = (s) => document.querySelector(s);
 
@@ -36,13 +37,14 @@ function el(tag, className, text) {
 }
 
 // Текст с клавишами: значения подставляются плашками <kbd> — так сочетание не рвётся на две строки
-// и сразу видно, что нажимать.
+// и сразу видно, что нажимать. Значение-узел (иконка кнопки) встаёт в текст как есть.
 function withKeys(key, keys) {
   const names = Object.keys(keys);
   const marks = Object.fromEntries(names.map((name, i) => [name, `\u0001${i}\u0001`]));
+  const value = (v) => (v instanceof Node ? v : el('kbd', null, v));
   return t(key, marks)
     .split(/\u0001(\d+)\u0001/)
-    .map((part, i) => (i % 2 ? el('kbd', null, keys[names[Number(part)]]) : document.createTextNode(part)));
+    .map((part, i) => (i % 2 ? value(keys[names[Number(part)]]) : document.createTextNode(part)));
 }
 
 // Текст шага с клавишами, которые сейчас действуют на этой системе.
@@ -66,6 +68,7 @@ function stepText(id) {
     pass: firstKeyText('pass'),
     help: firstKeyText('help'),
     hotkey: formatKeys(info.hotkey),
+    close: icon('x'), // кнопка «спрятать» — той же иконкой, что на панели
   };
   // На macOS нет трея — программа живёт в строке меню.
   const key = id === 'hide' && isMac() ? 'tour.hide.textMac' : `tour.${id}.text`;

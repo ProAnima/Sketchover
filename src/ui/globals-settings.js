@@ -42,9 +42,9 @@ function globalRow(action, label) {
   const r = el('div', 'row key-row');
   r.append(el('span', 'key-label', t(label)));
   if (action === 'show' && accelerator !== DEFAULT_SHOW) {
-    r.append(rowButton('↺', t('keys.resetOne'), () => setGlobal('show', DEFAULT_SHOW)));
+    r.append(rowButton('rotate-ccw', t('keys.resetOne'), () => setGlobal('show', DEFAULT_SHOW)));
   }
-  if (action !== 'show' && accelerator) r.append(rowButton('✕', t('keys.clear'), () => setGlobal(action, '')));
+  if (action !== 'show' && accelerator) r.append(rowButton('x', t('keys.clear'), () => setGlobal(action, '')));
   const button = recordButton(accelerator ? formatKeys(accelerator) : '—', (combo) => {
     const next = toAccelerator(combo);
     if (!next) { showNote(t('settings.hotkey.invalid')); return; }

@@ -1,8 +1,8 @@
 [package]
 name = "sketchover"
-description = "Sketchover — рисование поверх окон (продукт ProAnimaStudio)"
+description = "Sketchover — рисование поверх окон (продукт ProAnima Studio)"
 version = "0.5.1"
-authors = ["ProAnimaStudio"]
+authors = ["ProAnima Studio"]
 license = "Apache-2.0"
 repository = "https://github.com/ProAnima/Sketchover"
 edition = "2021"

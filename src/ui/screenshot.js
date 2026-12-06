@@ -8,6 +8,7 @@ import { api } from './api.js';
 import { finishEdit } from './editor.js';
 import { setMode } from './mode.js';
 import { showToast, hideToast } from './toast.js';
+import { token } from './theme.js';
 
 const layer = document.querySelector('#shot');
 const ctx = layer.getContext('2d');
@@ -74,7 +75,7 @@ function selectRegion(frame) {
       ctx.fillRect(0, 0, innerWidth, innerHeight);
       if (!rect || !rect.w || !rect.h) return;
       ctx.drawImage(frame, rect.x * sx, rect.y * sy, rect.w * sx, rect.h * sy, rect.x, rect.y, rect.w, rect.h);
-      ctx.strokeStyle = '#0a84ff';
+      ctx.strokeStyle = token('--pa-accent');
       ctx.lineWidth = 1.5;
       ctx.strokeRect(rect.x, rect.y, rect.w, rect.h);
     };

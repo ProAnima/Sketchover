@@ -8,7 +8,7 @@ The look of this product comes from ProAnima Brand: https://github.com/ProAnima/
 
 - Product in the brand: `sketchover` (Sketchover), line Daily, accent `#DE80ED`.
 - Palettes from the brand catalogue (`palettes` in `tokens/tokens.json`): **proanima**; the default is in bold. Modes: dark.
-- In the code on 6 December 2026: no theme choice: a fixed dark overlay toolbar in `src/style.css`; nothing is taken from the brand yet.
+- In the code on 6 December 2026: the palette `proanima`, dark only, no theme choice. `src/brand/proanima.css` and the fonts in `src/brand/fonts/` are copies of Brand 2.6.0 made by `scripts/brand-assets.mjs` (the version is in `src/brand/VERSION`); `data-product="sketchover"` and `data-theme="dark"` on `<html>` set the accent and the mode. `src/style.css` uses only `--pa-*` for surfaces, text, the accent and states, and follows the brand's overlay rule (cards on a transparent window). Its own colours are content, not interface: the drawing colours and the boards (`src/core/state.js`), the backdrop of the text field on the canvas, the dimming while a screenshot region is chosen, the laser. Interface icons are Lucide, in `src/ui/icons.js`.
 - Rule: a colour, palette, font, duration or icon changes in the brand first; this repository then takes the generated files from `dist/`. Do not add a palette or a theme here.
 
 ## Product standard

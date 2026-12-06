@@ -1,7 +1,7 @@
-// Памятка по клавишам сбоку экрана. Открыта по умолчанию, F1 или «?» — свернуть/развернуть.
+// Памятка по клавишам сбоку экрана. Открыта по умолчанию, F1 или кнопка справки — свернуть/развернуть.
 import { t } from '../i18n/index.js';
 import { formatKeys, formatCombo, formatModifierKey } from './keys.js';
-import { toolIcon } from './icons.js';
+import { icon } from './icons.js';
 import { combosOf, firstKeyText as firstKey, groupKeysText as groupKeys } from './shortcuts.js';
 
 const aside = document.querySelector('#help');
@@ -45,7 +45,7 @@ export function renderHelp() {
     const chip = el('span', 'help-tool');
     chip.title = t(tool.label);
     const combo = combosOf(`tool.${tool.id}`)[0];
-    chip.append(el('kbd', null, combo ? formatCombo(combo) : '—'), toolIcon(tool));
+    chip.append(el('kbd', null, combo ? formatCombo(combo) : '—'), icon(tool.icon));
     grid.append(chip);
   });
   aside.append(grid);

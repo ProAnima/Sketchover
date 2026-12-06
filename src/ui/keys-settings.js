@@ -1,5 +1,5 @@
 // Клавиши холста в разделе «Клавиши»: клик по клавише, нажатие нового сочетания — и оно сохранено.
-// ↺ — вернуть клавишу по умолчанию. Сочетание глобального хоткея холсту не отдаём: его
+// Кнопка со стрелкой по кругу — вернуть клавишу по умолчанию. Сочетание глобального хоткея холсту не отдаём: его
 // перехватывает система раньше, и клавиша холста просто не сработала бы.
 import { toAccelerator } from '../core/keymap.js';
 import { t } from '../i18n/index.js';
@@ -29,7 +29,7 @@ function row(action) {
     label.prepend(swatch);
   }
   r.append(label);
-  if (!isDefault(action.id)) r.append(rowButton('↺', t('keys.resetOne'), () => showMoved(resetCombo(action.id))));
+  if (!isDefault(action.id)) r.append(rowButton('rotate-ccw', t('keys.resetOne'), () => showMoved(resetCombo(action.id))));
   r.append(recordButton(keysText(action.id), (combo) => assign(action.id, combo)));
   return r;
 }
