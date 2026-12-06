@@ -86,3 +86,7 @@ src/i18n/   словари; используется только из ui
 - Рефакторинг отдельно от изменения поведения.
 - Перед коммитом: `npm run check`, `npm test`, `cargo fmt`, `cargo clippy --all-targets -- -D warnings` и `cargo test` чистые; `npm start` запускается, основные сценарии (рисование, сквозной режим, хоткей, настройки) проверены вручную. Это же гоняет CI.
 - Основная ветка — `main`.
+
+## Бренд и темы
+
+Облик продукта задаёт ProAnima Brand: https://github.com/ProAnima/proanima-brand. Что именно берётся оттуда и какие палитры предлагает продукт — в `AGENTS.md`, раздел «Brand and themes».
