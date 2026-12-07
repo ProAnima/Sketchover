@@ -5,7 +5,7 @@
 import { t, isRtl } from '../i18n/index.js';
 import { formatKeys, formatModifierKey, isMac } from './keys.js';
 import { firstKeyText, groupKeysText } from './shortcuts.js';
-import { icon } from './icons.js';
+import { icon } from '../brand/pa-icons.js';
 
 const $ = (s) => document.querySelector(s);
 
@@ -68,7 +68,7 @@ function stepText(id) {
     pass: firstKeyText('pass'),
     help: firstKeyText('help'),
     hotkey: formatKeys(info.hotkey),
-    close: icon('x'), // кнопка «спрятать» — той же иконкой, что на панели
+    close: icon('x', { size: 16 }), // кнопка «спрятать» — той же иконкой, что на панели
   };
   // На macOS нет трея — программа живёт в строке меню.
   const key = id === 'hide' && isMac() ? 'tour.hide.textMac' : `tour.${id}.text`;

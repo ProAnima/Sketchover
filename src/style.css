@@ -1,7 +1,9 @@
 /* Облик — ProAnima Brand: цвета, шрифты, скругления и длительности берутся из токенов --pa-*
    (brand/proanima.css — копия из бренда, её обновляет scripts/brand-assets.mjs). Своих цветов
    поверхностей, текста, акцента и состояний здесь нет. Остаются только цвета содержимого:
-   образцы доски (BOARDS в core/state.js) и подложка поля ввода текста на холсте. */
+   образцы доски (BOARDS в core/state.js) и подложка поля ввода текста на холсте.
+   Отступы — шаг 4 (--pa-space-*), иконки — набор бренда (brand/pa-icons.js): 20 px в кнопках панели,
+   16 px в строках и тексте. */
 @font-face { font-family: "Inter"; src: url("brand/fonts/Inter.ttf") format("truetype"); font-weight: 100 900; font-display: block; }
 @font-face { font-family: "Sora"; src: url("brand/fonts/Sora.ttf") format("truetype"); font-weight: 100 800; font-display: block; }
 @font-face { font-family: "JetBrains Mono"; src: url("brand/fonts/JetBrainsMono.ttf") format("truetype"); font-weight: 100 800; font-display: block; }
@@ -16,11 +18,11 @@ body.mode-pass #board, body.peek #board { opacity: .5; }
 body.mode-draw::after { content: ""; position: fixed; inset: 0; border: 3px solid var(--pa-critical); opacity: .75; pointer-events: none; }
 
 /* Ширина своя, а не «половина экрана» (так считает браузер при left: 50%): иначе на 1280 px
-   панель уходила в три строки. 760 px — две ровные строки: чем рисовать / что делать. */
+   панель уходила в три строки. 840 px — две ровные строки (кнопки 32 px): чем рисовать / что делать. */
 #dock {
   position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 10;
-  width: max-content; max-width: min(760px, calc(100vw - 24px));
-  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  width: max-content; max-width: min(840px, calc(100vw - 24px));
+  display: flex; flex-direction: column; align-items: center; gap: var(--pa-space-2);
 }
 /* Правило оверлея бренда: окно прозрачное, видимая часть — карточка. Тень здесь нужна:
    она отделяет карточку от чужого окна под ней. */
@@ -29,64 +31,68 @@ body.mode-draw::after { content: ""; position: fixed; inset: 0; border: 3px soli
   border-radius: var(--pa-radius-lg); box-shadow: var(--pa-elevation-2);
 }
 /* На узком экране (ноутбук 1024–1366 px) панель переносится на вторую строку, а не уходит за края. */
-#toolbar { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 10px; padding: 6px 10px; max-width: calc(100vw - 24px); }
-#grip { cursor: grab; display: grid; place-items: center; height: 30px; color: var(--pa-muted); }
-.group { display: flex; align-items: center; gap: 3px; padding-right: 10px; border-right: 1px solid var(--pa-line); }
+#toolbar { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--pa-space-2) var(--pa-space-3); padding: var(--pa-space-2) var(--pa-space-3); max-width: calc(100vw - 24px); }
+#grip { cursor: grab; display: grid; place-items: center; height: 32px; color: var(--pa-muted); }
+#grip:hover { color: var(--pa-ink); }
+.group { display: flex; align-items: center; gap: var(--pa-space-1); padding-inline-end: var(--pa-space-3); border-inline-end: 1px solid var(--pa-line); }
 button {
-  all: unset; box-sizing: border-box; min-width: 30px; height: 30px; padding: 0 6px; display: grid; place-items: center;
+  all: unset; box-sizing: border-box; min-width: 32px; height: 32px; padding: 0 var(--pa-space-1); display: grid; place-items: center;
   border-radius: var(--pa-radius-md); cursor: pointer; font-size: 13px; color: var(--pa-ink);
-  transition: background-color var(--pa-dur-fast) var(--pa-ease), color var(--pa-dur-fast) var(--pa-ease);
+  transition: background-color var(--pa-dur-fast) var(--pa-ease), color var(--pa-dur-fast) var(--pa-ease), transform var(--pa-dur-instant) var(--pa-ease);
 }
 button:hover { background: var(--pa-surface-4); }
+/* Нажатие по бренду: кнопка чуть сжимается, без отскока. */
+button:active { transform: scale(var(--pa-press-scale)); }
 button:focus-visible, #keys summary:focus-visible { outline: var(--pa-focus-width) solid var(--pa-accent); outline-offset: var(--pa-focus-offset); }
 /* Акцент заливает одно — выбранный инструмент. Остальное включённое (толщина, исчезающие рисунки,
    памятка, настройки) — нейтральная плашка со знаком в цвете акцента. */
 button.active, #settings-toggle[aria-expanded="true"] { background: var(--pa-surface-4); color: var(--pa-accent); }
 button[data-tool].active { background: var(--pa-accent); color: var(--pa-on-accent); }
-.icon { width: 18px; height: 18px; flex: none; }
+.pa-ui-icon { flex: none; }
 /* Образцы цветов рисования — содержимое: цвет задаёт core/state.js. Выбранный — в кольце с зазором,
    так кольцо видно и вокруг белого. */
-button.swatch { min-width: 22px; width: 22px; height: 22px; padding: 0; border-radius: 50%; border: 2px solid transparent; }
-/* Почти чёрный цвет на тёмной панели иначе не виден. */
-button.swatch[data-color="#111111"] { box-shadow: inset 0 0 0 1px var(--pa-line-strong); }
-button.swatch.active { border-color: var(--pa-ink); background-clip: padding-box; box-shadow: inset 0 0 0 2px var(--pa-surface-2); }
-button.swatch.active[data-color="#111111"] { box-shadow: inset 0 0 0 2px var(--pa-surface-2), inset 0 0 0 3px var(--pa-line-strong); }
-button.width i { display: block; width: 18px; background: currentColor; border-radius: 4px; }
+button.swatch { min-width: 24px; width: 24px; height: 24px; padding: 0; border-radius: 50%; border: 2px solid transparent; }
+/* Тонкий контур у каждого образца: почти чёрный на тёмной панели и белый на светлой иначе не видны. */
+button.swatch { box-shadow: inset 0 0 0 1px var(--pa-line-strong); }
+button.swatch.active { border-color: var(--pa-ink); background-clip: padding-box; box-shadow: inset 0 0 0 2px var(--pa-surface-2), inset 0 0 0 3px var(--pa-line-strong); }
+button.width i { display: block; width: 20px; background: currentColor; border-radius: var(--pa-radius-sm); }
 /* Кнопка доски показывает цвет самой доски — те же значения, что BOARDS в core/state.js. */
 #board-btn[data-board="white"] { background: #fff; color: #111; }
 #board-btn[data-board="black"] { background: #1e2127; color: #fff; box-shadow: inset 0 0 0 1px var(--pa-line-strong); }
 /* Цвет режима — состояние и всегда со словом: красный — клики берёт холст, зелёный — окна под ним. */
-#mode { display: flex; align-items: center; gap: 6px; padding: 0 10px; font-weight: 600; background: var(--pa-critical); color: var(--pa-on-accent); }
-#mode .icon { width: 16px; height: 16px; }
+#mode { display: flex; align-items: center; gap: var(--pa-space-2); padding: 0 var(--pa-space-3); font-weight: 600; background: var(--pa-critical); color: var(--pa-on-accent); }
 body.mode-pass #mode { background: var(--pa-success); }
+#mode:hover { background: color-mix(in srgb, var(--pa-critical) 86%, var(--pa-ink)); }
+body.mode-pass #mode:hover { background: color-mix(in srgb, var(--pa-success) 86%, var(--pa-ink)); }
 /* Есть обновление — точка-ядро в акценте продукта. */
-#settings-toggle.has-update::after { content: ""; position: absolute; width: 7px; height: 7px; margin: -14px -14px 0 0; border-radius: 50%; background: var(--pa-accent); }
+#settings-toggle.has-update::after { content: ""; position: absolute; width: 8px; height: 8px; margin: -16px -16px 0 0; border-radius: 50%; background: var(--pa-accent); }
 
 /* Со списком клавиш панель бывает выше экрана — прокручивается сама. */
-#settings { width: min(380px, calc(100vw - 24px)); padding: 12px 14px; font-size: 13px; display: flex; flex-direction: column; gap: 8px; max-height: calc(100vh - 90px); overflow-y: auto; }
+#settings { width: min(380px, calc(100vw - 24px)); padding: var(--pa-space-3) var(--pa-space-4); font-size: 13px; display: flex; flex-direction: column; gap: var(--pa-space-2); max-height: calc(100vh - 90px); overflow-y: auto; }
 #settings[hidden] { display: none; }
 /* Метки — JetBrains Mono, верхний регистр, разрядка. Запасной шрифт — как у текста, а не моноширинный:
    подписи переведены на 11 языков, и иероглифам, арабскому и хинди моноширинная замена не идёт. */
 #settings h3, #help h3, #keys h4.keys-heading { font: 500 11px/1.3 "JetBrains Mono", var(--pa-font-body); text-transform: uppercase; letter-spacing: .08em; color: var(--pa-muted); }
 /* Арабское письмо слитное: разрядка разорвала бы слова. */
 [dir="rtl"] h3, [dir="rtl"] h4 { letter-spacing: 0; }
-#settings h3 { margin: 6px 0 0; }
-#settings .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 28px; }
+#settings h3 { margin: var(--pa-space-2) 0 0; }
+#settings .row { display: flex; align-items: center; justify-content: space-between; gap: var(--pa-space-3); min-height: 28px; }
 #settings .row[hidden] { display: none; }
 #settings .check { justify-content: flex-start; cursor: pointer; }
-#settings input[type="checkbox"] { margin: 0; accent-color: var(--pa-accent); }
-#settings select { background: var(--pa-surface-1); color: var(--pa-ink); border: 1px solid var(--pa-line-strong); border-radius: var(--pa-radius-md); padding: 4px 6px; font: inherit; }
-#settings select:focus-visible { outline: var(--pa-focus-width) solid var(--pa-accent); outline-offset: var(--pa-focus-offset); }
+#settings input[type="checkbox"] { margin: 0; width: 16px; height: 16px; accent-color: var(--pa-accent); }
+#settings select { height: 28px; background: var(--pa-surface-1); color: var(--pa-ink); border: 1px solid var(--pa-line-strong); border-radius: var(--pa-radius-md); padding: 0 var(--pa-space-2); font: inherit; cursor: pointer; transition: border-color var(--pa-dur-fast) var(--pa-ease); }
+#settings select:hover { border-color: color-mix(in srgb, var(--pa-ink) 40%, transparent); }
+#settings select:focus-visible, #settings input[type="checkbox"]:focus-visible { outline: var(--pa-focus-width) solid var(--pa-accent); outline-offset: var(--pa-focus-offset); }
 #settings button { height: 28px; }
-#settings button.field { background: var(--pa-surface-1); border: 1px solid var(--pa-line-strong); padding: 0 10px; min-width: 120px; }
+#settings button.field { background: var(--pa-surface-1); border: 1px solid var(--pa-line-strong); padding: 0 var(--pa-space-3); min-width: 120px; }
 #settings button.field:hover { background: var(--pa-surface-4); }
 #settings button.field.recording { outline: var(--pa-focus-width) solid var(--pa-accent); }
-#settings button.text { color: var(--pa-accent); padding: 0 8px; }
+#settings button.text { color: var(--pa-accent); padding: 0 var(--pa-space-2); }
 #settings button.danger { color: var(--pa-critical); align-self: flex-start; padding: 0; }
 #settings button.danger:hover { background: none; text-decoration: underline; }
 #settings progress { width: 100%; height: 6px; accent-color: var(--pa-accent); }
 #settings .error { margin: 0; color: var(--pa-warning); font-size: 12px; }
-#settings .about { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0; }
+#settings .about { display: grid; grid-template-columns: auto 1fr; gap: var(--pa-space-1) var(--pa-space-3); margin: 0; }
 #settings .about dt { color: var(--pa-muted); }
 #settings .about dd { margin: 0; }
 #settings .selectable { user-select: text; }
@@ -94,42 +100,41 @@ body.mode-pass #mode { background: var(--pa-success); }
 #keys summary::-webkit-details-marker { display: none; }
 /* Стрелка — видно, что раздел раскрывается. */
 #keys .chevron { display: grid; margin-inline-start: auto; color: var(--pa-muted); transition: transform var(--pa-dur-base) var(--pa-ease); }
-#keys .chevron .icon { width: 16px; height: 16px; }
 #keys[open] .chevron { transform: rotate(90deg); }
 #settings[dir="rtl"] #keys:not([open]) .chevron { transform: scaleX(-1); }
 /* Клавиши — латиница и знаки: в арабском (справа налево) «Alt + `» иначе читалось бы как «` + Alt». */
 kbd, #settings button.field, #modifier-list select { direction: ltr; unicode-bidi: isolate; }
-kbd { font: 500 11px var(--pa-font-mono); padding: 1px 5px; border-radius: var(--pa-radius-sm); background: var(--pa-surface-4); white-space: nowrap; }
+/* Плашка клавиши — как .pa-kbd бренда: контур с утолщённым низом. */
+kbd { font: 500 11px/1.3 var(--pa-font-mono); color: var(--pa-ink); padding: 1px 5px; border: 1px solid var(--pa-line-strong); border-bottom-width: 2px; border-radius: var(--pa-radius-sm); background: var(--pa-surface-3); white-space: nowrap; }
 body.settings-open #help { display: none; }
-#keys h4 { margin: 10px 0 2px; font-size: 11px; font-weight: 600; color: var(--pa-muted); }
-#keys h4.keys-heading { margin-top: 14px; }
+#keys h4 { margin: var(--pa-space-3) 0 var(--pa-space-1); font-size: 11px; font-weight: 600; color: var(--pa-muted); }
+#keys h4.keys-heading { margin-top: var(--pa-space-4); }
 #modifier-list[hidden] { display: none; }
 /* Сочетание сохранено, но его держит другая программа. */
 #settings button.field.key.warn { outline: var(--pa-focus-width) solid var(--pa-warning); }
 #settings .key-row { min-height: 26px; }
 /* Подпись переносится, а не обрезается: «Удерживать — мышь окнам под холстом» должна читаться целиком. */
-#settings .key-label { flex: 1; min-width: 0; line-height: 1.25; display: flex; align-items: center; gap: 6px; }
+#settings .key-label { flex: 1; min-width: 0; line-height: 1.25; display: flex; align-items: center; gap: var(--pa-space-2); }
 .key-swatch { width: 12px; height: 12px; border-radius: 50%; flex: none; box-shadow: inset 0 0 0 1px var(--pa-line); }
 #settings button.field.key { min-width: 110px; height: 26px; }
-#settings button.key-reset { min-width: 24px; padding: 0 4px; color: var(--pa-muted); }
+#settings button.key-reset { min-width: 24px; height: 24px; padding: 0; color: var(--pa-muted); }
 #settings button.key-reset:hover { color: var(--pa-ink); }
-#settings button.key-reset .icon { width: 14px; height: 14px; }
 #settings button.key-reset[hidden] { display: none; }
 
 /* Памятка лежит поверх чужого окна и не ловит мышь; слегка просвечивает, чтобы не закрывать работу. */
 #help {
-  position: fixed; right: 12px; top: 50%; transform: translateY(-50%); z-index: 9; width: 250px;
-  padding: 10px 12px; font-size: 12px; opacity: .9;
-  display: flex; flex-direction: column; gap: 5px; pointer-events: none;
+  position: fixed; right: 12px; top: 50%; transform: translateY(-50%); z-index: 9; width: 260px;
+  padding: var(--pa-space-3); font-size: 12px; opacity: .9;
+  display: flex; flex-direction: column; gap: var(--pa-space-1); pointer-events: none;
 }
 #help[hidden], body.mode-pass #help, body.peek #help { display: none; }
-#help h3 { margin: 0 0 2px; }
-#help h4 { margin: 4px 0 0; font-size: 11px; font-weight: 600; color: var(--pa-muted); }
-#help .help-row { display: flex; gap: 8px; align-items: baseline; }
+#help h3 { margin: 0 0 var(--pa-space-1); }
+#help h4 { margin: var(--pa-space-1) 0 0; font-size: 11px; font-weight: 600; color: var(--pa-muted); }
+#help .help-row { display: flex; gap: var(--pa-space-2); align-items: baseline; }
 #help .help-row kbd { flex: none; min-width: 84px; }
-#help .help-tools { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
-#help .help-tool { display: flex; gap: 3px; align-items: center; justify-content: center; padding: 2px 0; border-radius: var(--pa-radius-sm); background: var(--pa-surface-3); }
-#help .icon { width: 14px; height: 14px; }
+#help .help-tools { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--pa-space-1); }
+#help .help-tool { display: flex; gap: var(--pa-space-1); align-items: center; justify-content: center; padding: var(--pa-space-1) 0; border-radius: var(--pa-radius-sm); background: var(--pa-surface-3); }
+#help .help-tool kbd { border: 0; padding: 0; background: none; color: var(--pa-muted); }
 
 #shot { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 20; cursor: crosshair; }
 #shot[hidden] { display: none; }
@@ -137,7 +142,7 @@ body.shooting #dock, body.shooting #help { display: none; }
 /* Тост: поверхность меню и тостов, появление по правилу бренда — снизу на pa-move-toast. */
 #toast {
   position: fixed; left: 0; right: 0; bottom: 32px; z-index: 30; width: fit-content; max-width: 80vw; margin-inline: auto;
-  padding: 8px 14px; font-size: 13px; color: var(--pa-ink); background: var(--pa-surface-3);
+  padding: var(--pa-space-2) var(--pa-space-4); font-size: 13px; color: var(--pa-ink); background: var(--pa-surface-3);
   border: 1px solid var(--pa-line); border-radius: var(--pa-radius-lg); box-shadow: var(--pa-elevation-2);
   pointer-events: none; animation: toast-in var(--pa-dur-base) var(--pa-ease-enter);
 }
@@ -168,27 +173,29 @@ body.shooting #dock, body.shooting #help { display: none; }
 .tour-spot.empty::after { display: none; }
 @keyframes tour-pulse { from { opacity: .9; transform: scale(1); } to { opacity: 0; transform: scale(1.12); } }
 .tour-card {
-  position: fixed; box-sizing: border-box; width: min(340px, calc(100vw - 24px)); padding: 16px 18px 14px;
+  position: fixed; box-sizing: border-box; width: min(340px, calc(100vw - 24px)); padding: var(--pa-space-4);
   box-shadow: var(--pa-elevation-3); font-size: 14px; line-height: 1.45;
   transition: left var(--pa-dur-reveal) var(--pa-ease-move), top var(--pa-dur-reveal) var(--pa-ease-move);
 }
 /* Видна и без анимации: если она не проиграется, карточка не пропадёт за затемнением. */
 .tour-card.show { animation: tour-in var(--pa-dur-base) var(--pa-ease-enter); }
 @keyframes tour-in { from { opacity: 0; transform: translateY(var(--pa-move-enter)); } }
-.tour-card h3 { margin: 0 0 6px; font: 600 16px/1.35 var(--pa-font-display); }
-.tour-card p { margin: 0 0 14px; }
+.tour-card h3 { margin: 0 0 var(--pa-space-2); font: 600 17px/1.35 var(--pa-font-display); }
+.tour-card p { margin: 0 0 var(--pa-space-4); }
 /* Иконка кнопки внутри текста шага. */
-.tour-card p .icon { width: 14px; height: 14px; vertical-align: -2px; }
-.tour-step { display: block; margin-bottom: 4px; font-size: 11px; color: var(--pa-muted); }
-.tour-actions { display: flex; align-items: center; gap: 8px; }
+.tour-card p .pa-ui-icon { vertical-align: -3px; }
+.tour-step { display: block; margin-bottom: var(--pa-space-1); font-size: 11px; color: var(--pa-muted); }
+.tour-actions { display: flex; align-items: center; gap: var(--pa-space-2); }
 .tour-gap { flex: 1; }
-.tour-card button { padding: 0 12px; font-weight: 500; }
-.tour-card button.primary { background: var(--pa-accent); color: var(--pa-on-accent); }
+.tour-card button { flex: none; padding: 0 var(--pa-space-3); font-weight: 500; white-space: nowrap; }
+.tour-card button.primary { background: var(--pa-accent); color: var(--pa-on-accent); box-shadow: inset 0 1px 0 var(--pa-highlight); }
+.tour-card button.primary:hover { background: color-mix(in srgb, var(--pa-accent) 86%, var(--pa-ink)); }
 .tour-card button.text { color: var(--pa-accent); }
 .tour-card button.tour-skip { padding: 0; color: var(--pa-muted); }
 .tour-card button.tour-skip:hover { background: none; color: var(--pa-ink); }
 @media (prefers-reduced-motion: reduce) {
-  button, #keys .chevron, .tour-spot, .tour-card { transition: none; }
+  button, #settings select, #keys .chevron, .tour-spot, .tour-card { transition: none; }
+  button:active { transform: none; }
   .tour-spot::after { animation: none; }
   .tour-card.show, #toast { animation: none; }
 }

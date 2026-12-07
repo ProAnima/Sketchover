@@ -5,7 +5,7 @@ import { createLaserTool } from './laser-tool.js';
 import { createEraserTool } from './eraser-tool.js';
 
 // host — { render(), edit(shape) }: то, что инструменты берут у UI, не импортируя его.
-// label — ключ локализации, icon — имя иконки из ui/icons.js, key — клавиша по умолчанию (e.code).
+// label — ключ локализации, icon — имя иконки из набора бренда (brand/pa-icons.js), key — клавиша по умолчанию (e.code).
 // Порядок = порядок кнопок на панели.
 // Новый инструмент — одна строка.
 export function createTools(host) {

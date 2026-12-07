@@ -7,13 +7,14 @@ import { render } from './canvas.js';
 import { finishEdit } from './editor.js';
 import { setMode, toggleMode, relabelMode, syncPassThrough } from './mode.js';
 import { undo, redo, clearAll } from './actions.js';
-import { icon, mountIcons } from './icons.js';
+import { icon, mountIcons } from '../brand/pa-icons.js';
 import { takeScreenshot } from './screenshot.js';
 import { copyImage, saveScene, openScene } from './export.js';
 import { keysText, labelOf, firstKeyText } from './shortcuts.js';
 import { showToast, hideToast } from './toast.js';
 
 const FADE_KEY = 'sketchover.fade';
+const TOOLBAR_ICON = 20; // в кнопке 32 px; те же 20 стоят в data-icon-size кнопок разметки
 
 const $ = (s) => document.querySelector(s);
 const dock = $('#dock');
@@ -103,7 +104,7 @@ export function relabelToolbar() {
 function buildGroups() {
   for (const tool of tools) {
     const b = button('', () => selectTool(tool.id));
-    b.append(icon(tool.icon));
+    b.append(icon(tool.icon, { size: TOOLBAR_ICON }));
     b.dataset.tool = tool.id;
     $('#tools').append(b);
   }
@@ -151,7 +152,7 @@ export function initToolbar(toolList) {
   relabelToolbar();
   refreshToolbar();
   enableDrag();
-  mountIcons(); // кнопки из разметки: имя иконки — в data-icon
+  mountIcons(); // кнопки из разметки: имя иконки — в data-icon, размер — в data-icon-size
   $('#shot-btn').addEventListener('click', takeScreenshot);
   $('#copy-btn').addEventListener('click', copyImage);
   $('#save-btn').addEventListener('click', saveScene);

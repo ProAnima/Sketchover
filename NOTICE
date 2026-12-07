@@ -7,6 +7,7 @@ It includes third-party work:
 
 - Inter, Sora and JetBrains Mono fonts (src/brand/fonts/), SIL Open Font License 1.1.
   The licence text and the copyright line of each font are in src/brand/fonts/OFL-*.txt.
-- Interface icons drawn after the Lucide icon set (https://lucide.dev), ISC License.
-  Copyright (c) for portions of Lucide are held by Cole Bemis 2013-2022 as part of Feather (MIT).
-  All other copyright (c) for Lucide are held by Lucide Contributors 2022.
+- Interface icons from Lucide 1.88.0 (https://lucide.dev), taken through the ProAnima Brand icon set
+  (src/brand/pa-icons.js). ISC License, Copyright (c) 2026 Lucide Icons and Contributors; the icons
+  that come from Feather are under the MIT License, Copyright (c) 2013-present Cole Bemis.
+  Full text: src/brand/LICENSE-Lucide.txt.
