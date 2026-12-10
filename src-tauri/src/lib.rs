@@ -46,7 +46,9 @@ struct AppInfo {
     globals: BTreeMap<&'static str, GlobalKey>,
     autostart: bool,
     auto_update: bool,
-    share_stats: bool,
+    statistics_enabled: bool,
+    /// Ответил ли человек на вопрос о статистике: нет — интерфейс спросит.
+    statistics_asked: bool,
     keys: BTreeMap<String, String>,
     hold_key: String,
     tap_key: String,
@@ -78,7 +80,8 @@ fn get_settings(app: AppHandle, store: State<Store>, hotkeys: State<hotkey::Hotk
         globals,
         autostart: app.autolaunch().is_enabled().unwrap_or(false),
         auto_update: s.auto_update,
-        share_stats: s.share_stats,
+        statistics_enabled: s.statistics_enabled,
+        statistics_asked: s.statistics_asked,
         keys: s.keys,
         hold_key: s.hold_key,
         tap_key: s.tap_key,
@@ -141,9 +144,13 @@ fn set_auto_update(store: State<Store>, enabled: bool) {
     store.update(|s| s.auto_update = enabled);
 }
 
+/// Ответ на вопрос о статистике и выключатель в настройках — действует сразу.
 #[tauri::command]
-fn set_share_stats(store: State<Store>, enabled: bool) {
-    store.update(|s| s.share_stats = enabled);
+fn set_statistics(store: State<Store>, stats: State<stats::Stats>, enabled: bool) {
+    store.update(|s| s.set_statistics(enabled));
+    if enabled {
+        stats.wake();
+    }
 }
 
 /// Переназначенные клавиши холста целиком; интерфейсу не доверяем — проверяем форму.
@@ -245,6 +252,7 @@ pub fn run() {
         .manage(overlay::ClickThrough::default())
         .manage(hotkey::Hotkeys::default())
         .manage(updates::Pending::default())
+        .manage(stats::Stats::default())
         .setup(|app| {
             // macOS: приложение трея — без иконки в Dock и без меню приложения.
             #[cfg(target_os = "macos")]
@@ -281,7 +289,7 @@ pub fn run() {
             set_global_hotkey,
             set_autostart,
             set_auto_update,
-            set_share_stats,
+            set_statistics,
             set_keys,
             set_tap_key,
             set_hold_key,

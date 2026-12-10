@@ -68,9 +68,18 @@ pub struct Settings {
     pub hotkey_mode: String,
     pub hotkey_hide: String,
     pub auto_update: bool,
-    /// Анонимная статистика в хаб (`stats.rs`); человек может выключить.
-    pub share_stats: bool,
-    /// Случайный id установки для поэтапной раскатки обновлений в хабе; ничего личного.
+    /// Анонимная статистика в хаб (`stats.rs`): только с согласия. Ключи — общие для продуктов
+    /// студии (ProAnima Brand, `set-keys`), поэтому с точкой, а не в camelCase.
+    #[serde(rename = "statistics.enabled")]
+    pub statistics_enabled: bool,
+    /// Человек ответил на вопрос о статистике; до ответа не уходит ничего.
+    #[serde(rename = "statistics.asked")]
+    pub statistics_asked: bool,
+    /// Прежний выключатель (до 0.6) — только читаем, чтобы перенести отказ (`sanitize`).
+    #[serde(skip_serializing)]
+    pub share_stats: Option<bool>,
+    /// Случайный id установки для статистики и поэтапной раскатки обновлений в хабе;
+    /// ничего личного. Выключил статистику — новый id (`renew_install_id`).
     pub install_id: String,
     /// Автозапуск по умолчанию уже включали. Дальше решает пользователь: выключил — не включаем снова.
     pub autostart_default_applied: bool,
@@ -97,7 +106,9 @@ impl Default for Settings {
             hotkey_mode: String::new(),
             hotkey_hide: String::new(),
             auto_update: true,
-            share_stats: true,
+            statistics_enabled: false,
+            statistics_asked: false,
+            share_stats: None,
             install_id: String::new(),
             autostart_default_applied: false,
             keys: BTreeMap::new(),
@@ -110,7 +121,7 @@ impl Default for Settings {
 
 impl Settings {
     /// Битые или чужие значения заменяем значениями по умолчанию, а не падаем.
-    fn sanitize(mut self) -> Self {
+    pub(crate) fn sanitize(mut self) -> Self {
         if self.lang.as_deref().is_some_and(|l| !LANGS.contains(&l)) {
             self.lang = None;
         }
@@ -118,7 +129,15 @@ impl Settings {
             self.hotkey = DEFAULT_HOTKEY.into();
         }
         if uuid::Uuid::parse_str(&self.install_id).is_err() {
-            self.install_id = uuid::Uuid::new_v4().to_string();
+            self.renew_install_id();
+        }
+        // Прежний выключатель: «да» стояло по умолчанию без вопроса и согласием не считается —
+        // спросим. Отказ остаётся отказом, второй раз не спрашиваем.
+        if self.share_stats.take() == Some(false) && !self.statistics_asked {
+            self.statistics_asked = true;
+        }
+        if !self.statistics_asked {
+            self.statistics_enabled = false;
         }
         if Modifier::parse(&self.tap_key).is_none() {
             self.tap_key = Modifier::TAP_DEFAULT.name().into();
@@ -138,6 +157,25 @@ impl Settings {
             }
         }
         self
+    }
+
+    /// Можно ли отправлять статистику: только после ответа «да».
+    pub fn statistics_on(&self) -> bool {
+        self.statistics_asked && self.statistics_enabled
+    }
+
+    /// Ответ на вопрос о статистике или выключатель в настройках. Выключение даёт новый
+    /// install_id: прежние события хаб больше не свяжет с этой установкой.
+    pub fn set_statistics(&mut self, enabled: bool) {
+        if self.statistics_on() && !enabled {
+            self.renew_install_id();
+        }
+        self.statistics_enabled = enabled;
+        self.statistics_asked = true;
+    }
+
+    fn renew_install_id(&mut self) {
+        self.install_id = uuid::Uuid::new_v4().to_string();
     }
 }
 
@@ -205,10 +243,7 @@ mod tests {
         assert_eq!(s.hotkey, DEFAULT_HOTKEY);
         assert!(uuid::Uuid::parse_str(&s.install_id).is_ok());
         assert!(s.auto_update);
-        assert!(
-            s.share_stats,
-            "статистика включена и у старых настроек без этого поля"
-        );
+        assert!(!s.statistics_on(), "статистика выключена, пока не спросили");
         assert!(!s.autostart_default_applied);
         assert!(s.keys.is_empty());
         assert_eq!(s.tap_key, Modifier::TAP_DEFAULT.name());
@@ -235,6 +270,58 @@ mod tests {
         assert!(!Settings::default().onboarded, "новая установка — обучение");
         let old: Settings = serde_json::from_str(r#"{"hotkey":"Alt+Backquote"}"#).unwrap();
         assert!(old.onboarded, "настройки до обучения — не навязываем");
+    }
+
+    fn load(json: &str) -> Settings {
+        serde_json::from_str::<Settings>(json).unwrap().sanitize()
+    }
+
+    #[test]
+    fn statistics_wait_for_an_answer() {
+        let fresh = Settings::default().sanitize();
+        assert!(!fresh.statistics_asked && !fresh.statistics_on());
+        let forged = load(r#"{"statistics.enabled":true}"#);
+        assert!(!forged.statistics_on(), "без ответа «да» не считается");
+        let yes = load(r#"{"statistics.enabled":true,"statistics.asked":true}"#);
+        assert!(yes.statistics_on());
+        let no = load(r#"{"statistics.enabled":false,"statistics.asked":true}"#);
+        assert!(!no.statistics_on());
+    }
+
+    #[test]
+    fn old_share_stats_is_migrated() {
+        let old_default = load(r#"{"shareStats":true}"#);
+        assert!(
+            !old_default.statistics_asked && !old_default.statistics_on(),
+            "прежнее «да» по умолчанию — не согласие: спросим один раз"
+        );
+        let missing = load(r#"{"hotkey":"Alt+Backquote"}"#);
+        assert!(!missing.statistics_asked && !missing.statistics_on());
+        let refused = load(r#"{"shareStats":false}"#);
+        assert!(
+            refused.statistics_asked && !refused.statistics_on(),
+            "отказ остаётся отказом"
+        );
+        let saved = serde_json::to_string(&refused).unwrap();
+        assert!(!saved.contains("shareStats"), "старое поле не пишется");
+        assert!(saved.contains(r#""statistics.asked":true"#));
+        assert_eq!(load(&saved), refused, "после переноса файл стабилен");
+    }
+
+    #[test]
+    fn turning_statistics_off_renews_the_install_id() {
+        let mut s = Settings::default().sanitize();
+        let first = s.install_id.clone();
+        s.set_statistics(true);
+        assert!(s.statistics_on());
+        assert_eq!(s.install_id, first, "согласие id не меняет");
+        s.set_statistics(false);
+        assert!(s.statistics_asked && !s.statistics_on());
+        assert_ne!(s.install_id, first, "выключил — новый номер установки");
+        assert!(uuid::Uuid::parse_str(&s.install_id).is_ok());
+        let second = s.install_id.clone();
+        s.set_statistics(true);
+        assert_eq!(s.install_id, second);
     }
 
     #[test]

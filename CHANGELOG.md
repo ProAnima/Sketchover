@@ -2,6 +2,12 @@
 
 All notable changes to Sketchover. The release workflow takes the notes for each version from this file.
 
+## [Unreleased]
+
+### Changed
+
+- **Statistics only with your consent.** Sketchover sends no usage statistics until you answer one question, asked once as the last step of the first start (and once on installs set up before, where the old default no longer counts as a yes): "Send statistics" or "Do not send", side by side. If you had turned statistics off before, that answer is kept. The switch moved from Updates to a new "Privacy" block in Settings, which also says what update checks send; it takes effect at once, and turning it off gives the install a new random ID.
+
 ## [0.5.1]
 
 A polish release: every tool was re-tested by driving the real app, the interface was checked in all 11 languages on laptop and desktop screens, and every translation was proofread. No new features — just fewer surprises.

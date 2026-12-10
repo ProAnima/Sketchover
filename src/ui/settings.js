@@ -1,4 +1,5 @@
-// Раскрываемая панель: язык, клавиши (keys-settings, globals-settings), автозапуск, обновления, «О программе».
+// Раскрываемая панель: язык, клавиши (keys-settings, globals-settings), автозапуск, обновления,
+// конфиденциальность, «О программе».
 import { LANGS, lang, setLang, isRtl, t, translatePage } from '../i18n/index.js';
 import { api } from './api.js';
 
@@ -94,6 +95,20 @@ api.on('update:progress', ({ received, total }) => {
 });
 api.on('update:installing', () => setStatus('update.installing'));
 
+/* ---------- конфиденциальность ---------- */
+export function showStatistics(enabled) {
+  $('#statistics').checked = enabled;
+}
+
+// Ответ на вопрос о статистике; выключатель — тоже ответ: после него не спрашиваем.
+export function setStatistics(enabled) {
+  const was = info.statisticsEnabled;
+  info.statisticsEnabled = enabled;
+  info.statisticsAsked = true;
+  showStatistics(enabled);
+  api.setStatistics(enabled).catch(() => { info.statisticsEnabled = was; showStatistics(was); });
+}
+
 /* ---------- панель ---------- */
 function setOpen(open) {
   panel.hidden = !open;
@@ -117,8 +132,8 @@ export function initSettings(appInfo, { relabel, tour }) {
   });
   $('#auto-update').checked = info.autoUpdate;
   $('#auto-update').addEventListener('change', (e) => api.setAutoUpdate(e.target.checked));
-  $('#share-stats').checked = info.shareStats;
-  $('#share-stats').addEventListener('change', (e) => api.setShareStats(e.target.checked));
+  showStatistics(info.statisticsEnabled);
+  $('#statistics').addEventListener('change', (e) => setStatistics(e.target.checked));
   $('#quit').addEventListener('click', () => api.quit());
 
   toggle.addEventListener('click', () => setOpen(panel.hidden));
