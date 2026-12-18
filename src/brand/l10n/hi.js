@@ -1,4 +1,4 @@
-// ProAnima Brand 2.13.9: общие строки (hi) из dist/l10n. Не править: node scripts/brand-assets.mjs
+// ProAnima Brand 2.13.22: общие строки (hi) из dist/l10n. Не править: node scripts/brand-assets.mjs
 export default {
   "settings.language.system": "सिस्टम के अनुसार",
   "settings.title": "सेटिंग्स",
@@ -51,8 +51,13 @@ export default {
   "about.legal": "कानूनी जानकारी",
   "about.privacy": "गोपनीयता",
   "about.copy": "विवरण कॉपी करें",
+  "support.link": "प्रोजेक्ट का समर्थन करें",
+  "support.note": "स्टूडियो के लिए स्वैच्छिक उपहार: इससे कुछ भी अनलॉक नहीं होता और सब कुछ मुफ़्त रहता है।",
   "licence.restore": "खरीदारी पुनर्स्थापित करें",
   "licence.have_key": "मेरे पास कुंजी है",
+  "price.tax.included": "GST सहित",
+  "price.tax.included_named": "{tax} सहित",
+  "price.tax.added": "कर अलग से",
   "action.not_now": "अभी नहीं",
   "action.close": "बंद करें",
   "dialog.unsaved.title": "सहेजे बिना बंद करें?",
