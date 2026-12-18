@@ -1,4 +1,4 @@
-// ProAnima Brand 2.13.9: общие строки (pt-BR) из dist/l10n. Не править: node scripts/brand-assets.mjs
+// ProAnima Brand 2.13.22: общие строки (pt-BR) из dist/l10n. Не править: node scripts/brand-assets.mjs
 export default {
   "settings.language.system": "Igual ao sistema",
   "settings.title": "Configurações",
@@ -51,8 +51,13 @@ export default {
   "about.legal": "Informações legais",
   "about.privacy": "Privacidade",
   "about.copy": "Copiar informações",
+  "support.link": "Apoiar o projeto",
+  "support.note": "Um presente voluntário ao estúdio: não desbloqueia nada e tudo continua gratuito.",
   "licence.restore": "Restaurar compra",
   "licence.have_key": "Tenho uma chave",
+  "price.tax.included": "impostos incluídos",
+  "price.tax.included_named": "{tax} incluído",
+  "price.tax.added": "mais impostos",
   "action.not_now": "Agora não",
   "action.close": "Fechar",
   "dialog.unsaved.title": "Fechar sem salvar?",
