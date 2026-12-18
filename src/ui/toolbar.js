@@ -13,6 +13,7 @@ import { copyImage, saveScene, openScene } from './export.js';
 import { keysList, labelOf, firstKeyText } from './shortcuts.js';
 import { setTip } from './tooltip.js';
 import { showToast, hideToast } from './toast.js';
+import { initAutohide, relabelAutohide } from './autohide.js';
 
 const FADE_KEY = 'sketchover.fade';
 const TOOLBAR_ICON = 20; // в кнопке 32 px; те же 20 стоят в data-icon-size кнопок разметки
@@ -106,6 +107,7 @@ export function relabelToolbar() {
   // Кнопки с клавишами: подпись из словаря, клавиша — текущая.
   for (const [id, action] of Object.entries(BUTTON_KEYS)) setTip($(`#${id}`), labelOf(action), keysList(action));
   setTip($('#board-btn'), t('toolbar.board'), [...keysList('board.white'), ...keysList('board.black')]);
+  relabelAutohide();
   relabelMode();
 }
 
@@ -187,7 +189,7 @@ function enableDrag() {
   });
 }
 
-export function initToolbar(toolList) {
+export function initToolbar(toolList, autohideEnabled = true, autohideDelay = 3.5) {
   tools = toolList;
   try { state.fade = localStorage.getItem(FADE_KEY) === '1'; } catch { /* приватный режим и т. п. */ }
   buildGroups();
@@ -206,4 +208,5 @@ export function initToolbar(toolList) {
   $('#clear').addEventListener('click', clearAll);
   $('#mode').addEventListener('click', toggleMode);
   $('#hide').addEventListener('click', () => api.hide());
+  initAutohide(autohideEnabled, autohideDelay); // автоскрытие после паузы и на время рисования
 }

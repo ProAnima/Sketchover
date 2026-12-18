@@ -55,6 +55,26 @@ body.mode-draw::after { content: ""; position: fixed; inset: 0; border: 3px soli
 #grip:hover { color: var(--pa-ink); background: color-mix(in srgb, var(--pa-ink) 6%, transparent); }
 #grip.dragging { cursor: grabbing; color: var(--pa-ink); }
 
+/* ---------- автоскрытие панели ---------- */
+/* После паузы панель сворачивается в маленький язычок у края, возвращается целиком,
+   когда курсор подходит близко или по клавише T, и полностью прячется на время
+   рисования (ui/autohide.js). */
+#dock { transition: opacity var(--pa-dur-fast) var(--pa-ease); }
+#dock.dock-drawing { opacity: 0; pointer-events: none; }
+#toolbar-tab {
+  display: none; width: 56px; height: 22px; min-width: 56px; padding: 0;
+  background: var(--pa-surface-2); color: var(--pa-dim); border: 1px solid var(--pa-line);
+  border-radius: var(--pa-radius-md); box-shadow: var(--pa-elevation-2); opacity: .55;
+  transition: opacity var(--pa-dur-fast) var(--pa-ease), color var(--pa-dur-fast) var(--pa-ease);
+}
+#toolbar-tab:hover { opacity: 1; color: var(--pa-ink); background: var(--pa-surface-2); }
+#dock.dock-collapsed #toolbar { display: none; }
+#dock.dock-collapsed #toolbar-tab { display: grid; animation: pop-in var(--pa-dur-fast) var(--pa-ease-enter); }
+/* Язычок у верхнего края, если панель не перенесена вручную в другое место. */
+#dock.dock-collapsed:not(.moved) { top: 0; }
+#dock.dock-collapsed:not(.moved) #toolbar-tab { border-top: 0; border-radius: 0 0 var(--pa-radius-md) var(--pa-radius-md); }
+#dock.dock-collapsed.low:not(.moved) #toolbar-tab { border-radius: var(--pa-radius-md); }
+
 /* ---------- кнопки ---------- */
 button {
   all: unset; box-sizing: border-box; min-width: 32px; height: 32px; padding: 0 var(--pa-space-1); display: grid; place-items: center;

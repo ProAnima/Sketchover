@@ -2,6 +2,12 @@
 
 All notable changes to Sketchover. The release workflow takes the notes for each version from this file.
 
+## [Unreleased]
+
+### Added
+
+- **Toolbar auto-hide.** After a pause the toolbar collapses to a small tab at the top edge and hides completely while you draw, so it never covers what you are showing. Move the cursor near the tab, click it or press `T` (rebindable in Settings) and it returns, centred at the top, wherever it was dragged before. Settings → General turns auto-hide off and sets the delay, from 1 to 15 seconds (3.5 by default). The cheat sheet lists the new key.
+
 ## [0.6.0]
 
 Sketchover now looks and behaves like every ProAnima app: settings in the studio order, statistics only with your consent, feedback through ProAnima Hub, an update channel, and a toolbar, tour and dialogs rebuilt on the ProAnima Brand components.

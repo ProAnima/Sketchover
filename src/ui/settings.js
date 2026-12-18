@@ -9,6 +9,7 @@ import { initUpdates, checkOnce, relabelUpdates } from './updates.js';
 import { actionFor } from './shortcuts.js';
 import { comboFromEvent } from '../core/keymap.js';
 import { isMac } from './keys.js';
+import { setAutohideEnabled, setAutohideDelay } from './autohide.js';
 
 const $ = (s) => document.querySelector(s);
 const panel = $('#settings');
@@ -97,6 +98,31 @@ export function initSettings(appInfo, { relabel, tour }) {
   $('#autostart').checked = info.autostart;
   $('#autostart').addEventListener('change', (e) => {
     api.setAutostart(e.target.checked).catch(() => { e.target.checked = !e.target.checked; });
+  });
+  // Автоскрытие панели: применяется сразу и хранится как остальные настройки.
+  const autohideBox = $('#toolbar-autohide');
+  autohideBox.checked = info.toolbarAutohide !== false;
+  setAutohideEnabled(autohideBox.checked);
+  // Пауза перед сворачиванием в секундах: выбор от 1 до 15, применяется сразу и хранится.
+  const delaySelect = $('#toolbar-autohide-delay');
+  for (const seconds of [1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 8, 10, 12, 15]) {
+    delaySelect.append(new Option(String(seconds), String(seconds)));
+  }
+  delaySelect.value = String(info.toolbarAutohideDelay ?? 3.5);
+  if (delaySelect.value === '') delaySelect.value = '3.5';
+  delaySelect.disabled = !autohideBox.checked;
+  delaySelect.addEventListener('change', (e) => {
+    const seconds = Number(e.target.value);
+    setAutohideDelay(seconds);
+    api.setToolbarAutohideDelay(seconds).catch(() => showError(t('settings.toolbarAutohideDelay')));
+  });
+  autohideBox.addEventListener('change', (e) => {
+    delaySelect.disabled = !e.target.checked;
+    setAutohideEnabled(e.target.checked);
+    api.setToolbarAutohide(e.target.checked).catch(() => {
+      e.target.checked = !e.target.checked;
+      setAutohideEnabled(e.target.checked);
+    });
   });
   showStatistics(info.statisticsEnabled);
   $('#statistics').addEventListener('change', (e) => setStatistics(e.target.checked));

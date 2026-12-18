@@ -110,6 +110,11 @@ pub struct Settings {
     pub install_id: String,
     /// Автозапуск по умолчанию уже включали. Дальше решает пользователь: выключил — не включаем снова.
     pub autostart_default_applied: bool,
+    /// Автоскрытие панели: сворачивается после паузы и прячется на время рисования.
+    /// Выключено — панель всегда видима.
+    pub toolbar_autohide: bool,
+    /// Пауза перед сворачиванием панели в секундах (1–15).
+    pub toolbar_autohide_delay: f64,
     /// Переназначенные клавиши холста — только отличия от значений по умолчанию.
     pub keys: BTreeMap<String, String>,
     /// Клавиши удержания и двойного тапа — `keys::Modifier` по имени (`off`, `alt`, `ctrl`, `shift`, `cmd`).
@@ -140,6 +145,8 @@ impl Default for Settings {
             share_stats: None,
             install_id: String::new(),
             autostart_default_applied: false,
+            toolbar_autohide: true,
+            toolbar_autohide_delay: 3.5,
             keys: BTreeMap::new(),
             hold_key: Modifier::HOLD_DEFAULT.name().into(),
             tap_key: Modifier::TAP_DEFAULT.name().into(),
@@ -156,6 +163,10 @@ impl Settings {
                 self.language = migrate_lang(&old).into();
             }
         }
+        if !self.toolbar_autohide_delay.is_finite() {
+            self.toolbar_autohide_delay = 3.5;
+        }
+        self.toolbar_autohide_delay = self.toolbar_autohide_delay.clamp(1.0, 15.0);
         if !valid_language(&self.language) {
             self.language = SYSTEM_LANGUAGE.into();
         }

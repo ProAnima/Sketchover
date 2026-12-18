@@ -34,7 +34,7 @@ initMode({
     return [formatKeys(info.hotkey), ...(tap ? [`${tap} ${tap}`] : [])];
   },
 });
-initToolbar(tools);
+initToolbar(tools, info.toolbarAutohide, info.toolbarAutohideDelay);
 initHelp(tools, info);
 const relabel = () => { relabelToolbar(); renderHelp(); renderGlobals(); renderKeys(); };
 initGlobalsSettings(info, { changed: relabel });

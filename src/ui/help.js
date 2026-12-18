@@ -56,6 +56,7 @@ export function renderHelp() {
   });
   aside.append(grid);
 
+  aside.append(row(t('toolbar.show'), firstKey('toolbar')));
   aside.append(row(t('help.colors'), groupKeys('colors')));
   aside.append(row(t('help.widths'), groupKeys('widths')));
   aside.append(row(t('help.shot'), firstKey('shot')));

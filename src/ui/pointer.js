@@ -4,6 +4,7 @@ import { getShape, topmostAt } from '../core/shapes.js';
 import { splitFading } from '../core/fade.js';
 import { canvas, render } from './canvas.js';
 import { editText, finishEdit } from './editor.js';
+import { setDrawing } from './autohide.js';
 
 const editableAt = (x, y) => topmostAt(x, y, (s) => s.type === 'node' || s.type === 'text');
 // Двойной клик считаем сами: у pointerdown счётчик кликов (detail) по спецификации всегда 0.
@@ -67,6 +68,7 @@ export function initPointer(tools) {
     // Что было до жеста: в режиме «исчезающие» гаснут только новые фигуры.
     before = new Set(state.shapes.map((s) => s.id));
     active = current();
+    setDrawing(true); // панель прячется на время рисования
     active.down(e.clientX, e.clientY);
   });
 
@@ -82,6 +84,7 @@ export function initPointer(tools) {
     if (!active || e.pointerId !== pointerId) return;
     const tool = active;
     active = null;
+    setDrawing(false); // рисование закончилось — панель возвращается
     tool.up(e.clientX, e.clientY);
     if (state.fade) moveToFading();
     if (!state.editing) commit(); // при правке текста commit будет в finishEdit

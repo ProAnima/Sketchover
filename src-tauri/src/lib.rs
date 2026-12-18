@@ -50,6 +50,8 @@ struct AppInfo {
     /// Все глобальные хоткеи по действиям: `show`, `mode`, `hide`.
     globals: BTreeMap<&'static str, GlobalKey>,
     autostart: bool,
+    toolbar_autohide: bool,
+    toolbar_autohide_delay: f64,
     updates_auto: bool,
     updates_channel: String,
     statistics_enabled: bool,
@@ -86,6 +88,8 @@ fn get_settings(app: AppHandle, store: State<Store>, hotkeys: State<hotkey::Hotk
         hotkey_ok,
         globals,
         autostart: app.autolaunch().is_enabled().unwrap_or(false),
+        toolbar_autohide: s.toolbar_autohide,
+        toolbar_autohide_delay: s.toolbar_autohide_delay,
         updates_auto: s.updates_auto,
         updates_channel: s.updates_channel,
         statistics_enabled: s.statistics_enabled,
@@ -145,6 +149,20 @@ fn set_autostart(app: AppHandle, enabled: bool) -> Result<(), String> {
         launcher.disable()
     };
     result.map_err(|e| e.to_string())
+}
+
+/// Автоскрытие панели — настройка, хранится между запусками.
+#[tauri::command]
+fn set_toolbar_autohide(store: State<Store>, enabled: bool) {
+    store.update(|s| s.toolbar_autohide = enabled);
+}
+
+/// Пауза перед сворачиванием панели в секундах — диапазон проверяется здесь,
+/// интерфейсу не доверяем.
+#[tauri::command]
+fn set_toolbar_autohide_delay(store: State<Store>, seconds: f64) {
+    let seconds = if seconds.is_finite() { seconds.clamp(1.0, 15.0) } else { 3.5 };
+    store.update(|s| s.toolbar_autohide_delay = seconds);
 }
 
 #[tauri::command]
@@ -380,6 +398,8 @@ pub fn run() {
             set_language,
             set_global_hotkey,
             set_autostart,
+            set_toolbar_autohide,
+            set_toolbar_autohide_delay,
             set_auto_update,
             set_update_channel,
             open_link,
