@@ -11,3 +11,6 @@ It includes third-party work:
   (src/brand/pa-icons.js). ISC License, Copyright (c) 2026 Lucide Icons and Contributors; the icons
   that come from Feather are under the MIT License, Copyright (c) 2013-present Cole Bemis.
   Full text: src/brand/LICENSE-Lucide.txt.
+- Rust crates built into the app. scripts/third-party.mjs lists them with their licence texts
+  from src-tauri/Cargo.lock before every build; the app shows the list in Settings, About,
+  Third-party licences.

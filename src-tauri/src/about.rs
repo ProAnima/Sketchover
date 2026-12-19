@@ -1,28 +1,63 @@
-//! «О программе» (ProAnima Brand, `about-*`): ссылки и сведения для обращения.
-//! Адреса записаны здесь: интерфейс называет только вид ссылки, открыть чужой адрес он не может.
+//! «О программе» (ProAnima Brand, `about-*`): ссылки, лицензии третьих сторон и сведения для
+//! обращения. Адреса записаны здесь: интерфейс называет только вид ссылки, открыть чужой адрес
+//! он не может.
 
 use tauri::AppHandle;
 use tauri_plugin_clipboard_manager::ClipboardExt;
 use tauri_plugin_opener::OpenerExt;
 
-/// Языки страниц сайта студии (бренд, `cross_promo.link.langs`); остальным — английская.
+/// Языки страниц продуктов на сайте студии (бренд, `cross_promo.link.langs`); остальным — английская.
 const SITE_LANGS: [(&str, &str); 4] = [("en", "en"), ("ru", "ru"), ("es", "es"), ("zh-Hans", "zh")];
 const SITE: &str = "https://proanima.net/{lang}/products/sketchover/";
+/// Страница о конфиденциальности (`about-links`) есть на всех языках набора; папки сайта
+/// для `zh-Hans` и `pt-BR` — `zh` и `pt-br`.
+const PRIVACY_LANGS: [(&str, &str); 11] = [
+    ("ru", "ru"),
+    ("en", "en"),
+    ("de", "de"),
+    ("fr", "fr"),
+    ("es", "es"),
+    ("pt-BR", "pt-br"),
+    ("zh-Hans", "zh"),
+    ("ja", "ja"),
+    ("ko", "ko"),
+    ("hi", "hi"),
+    ("ar", "ar"),
+];
+const PRIVACY: &str = "https://proanima.net/{lang}/privacy/";
 const CHANGES: &str = "https://github.com/ProAnima/Sketchover/releases";
+/// Лицензии третьих сторон (`about-third`): список пишет `scripts/third-party.mjs` перед каждой
+/// сборкой (`beforeBuildCommand` и `beforeDevCommand` в `tauri.conf.json`), он входит в файлы окна.
+const LICENCES: &str = "generated/third-party-licences.txt";
 
-/// Адрес ссылки по её виду (`site`, `changes`) на языке интерфейса.
+/// Адрес страницы сайта на языке интерфейса; языка нет у сайта — английская.
+fn localized(template: &str, langs: &[(&str, &str)], language: &str) -> String {
+    let lang = langs
+        .iter()
+        .find(|(code, _)| *code == language)
+        .map_or("en", |(_, site)| *site);
+    template.replace("{lang}", lang)
+}
+
+/// Адрес ссылки по её виду (`site`, `privacy`, `changes`) на языке интерфейса.
 pub fn link(kind: &str, language: &str) -> Option<String> {
     match kind {
-        "site" => {
-            let lang = SITE_LANGS
-                .iter()
-                .find(|(code, _)| *code == language)
-                .map_or("en", |(_, site)| *site);
-            Some(SITE.replace("{lang}", lang))
-        }
+        "site" => Some(localized(SITE, &SITE_LANGS, language)),
+        "privacy" => Some(localized(PRIVACY, &PRIVACY_LANGS, language)),
         "changes" => Some(CHANGES.into()),
         _ => None,
     }
+}
+
+/// Текст лицензий третьих сторон из файлов окна. CSP окна не пускает `fetch` (`connect-src` —
+/// только IPC), поэтому текст идёт командой. Сборка без списка (`cargo run` мимо Tauri CLI)
+/// отвечает кодом, для которого у интерфейса есть строка.
+pub fn licences(app: &AppHandle) -> Result<String, String> {
+    let asset = app
+        .asset_resolver()
+        .get(LICENCES.into())
+        .ok_or("about.licences_missing")?;
+    String::from_utf8(asset.bytes).map_err(|e| e.to_string())
 }
 
 /// Сведения для обращения (`about-details`): версия, канал, система, архитектура, язык.
@@ -65,10 +100,33 @@ mod tests {
         );
         assert!(link("changes", "en").is_some());
         assert_eq!(
+            link("privacy", "pt-BR").as_deref(),
+            Some("https://proanima.net/pt-br/privacy/")
+        );
+        assert_eq!(
+            link("privacy", "zh-Hans").as_deref(),
+            Some("https://proanima.net/zh/privacy/")
+        );
+        assert_eq!(
+            link("privacy", "xx").as_deref(),
+            Some("https://proanima.net/en/privacy/"),
+            "неизвестный язык — английская страница"
+        );
+        assert_eq!(
             link("https://example.com", "en"),
             None,
             "чужой адрес не открыть"
         );
+    }
+
+    #[test]
+    fn privacy_page_exists_in_every_interface_language() {
+        for language in crate::settings::LANGS {
+            assert!(
+                PRIVACY_LANGS.iter().any(|(code, _)| *code == language),
+                "нет страницы о конфиденциальности для {language}"
+            );
+        }
     }
 
     #[test]

@@ -13,6 +13,7 @@ import { initSettings, setStatistics } from './ui/settings.js';
 import { initOnboarding, startTour, closeTour } from './ui/onboarding.js';
 import { initConsent, askConsent, closeConsent } from './ui/consent.js';
 import { closeFeedback } from './ui/feedback.js';
+import { closeLicences } from './ui/licences.js';
 import { initScreenshot, cancelScreenshot } from './ui/screenshot.js';
 import { selectTool } from './ui/toolbar.js';
 import { state } from './core/state.js';
@@ -81,6 +82,7 @@ api.on('overlay:toggle', () => {
   closeTour();
   closeConsent();
   closeFeedback();
+  closeLicences();
   toggleMode();
 });
 // Зажат Alt: мышь уходит окнам под холстом, рисунок полупрозрачный.

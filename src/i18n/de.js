@@ -106,6 +106,7 @@ export default {
   'update.installing': 'Wird installiert…',
   'update.failed': 'Updates konnten nicht geprüft werden',
   'about.copied': 'Angaben kopiert',
+  'about.licences_missing': 'In diesem Build fehlt die Lizenzliste.',
   'tray.show': 'Zeichenfläche zeigen',
   'tray.quit': 'Beenden',
 };
