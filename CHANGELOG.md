@@ -2,6 +2,21 @@
 
 All notable changes to Sketchover. The release workflow takes the notes for each version from this file.
 
+## [0.6.1]
+
+A security release. The updater and the network libraries move to fixed versions, and About gains the studio's privacy page and the list of third-party licences.
+
+### Security
+
+- **Updater archive library.** The updater now uses zip 9.10.0 in place of 4.6.1, which had flaws in unpacking archives (RUSTSEC-2026-0548, CVE-2026-115905, and five more zip advisories). Thanks for the report in #16.
+- **Network and parsing libraries** moved to fixed versions: rustls 0.23.47, rustls-webpki 0.103.17, webpki-root-certs 1.0.12, serde_json 1.0.157, url 2.5.9 and cookie 0.18.4. A dependency check now finds no known vulnerabilities.
+- When the signature of an update names its version, Sketchover checks that it is the version the update server announced.
+
+### Added
+
+- **Privacy** in Settings, About opens the studio's privacy page in the language of the app.
+- **Third-party licences** in Settings, About shows every library, font and icon set inside Sketchover with its full licence text. The list is gathered automatically each time the app is built.
+
 ## [0.6.0]
 
 Sketchover now looks and behaves like every ProAnima app: settings in the studio order, statistics only with your consent, feedback through ProAnima Hub, an update channel, and a toolbar, tour and dialogs rebuilt on the ProAnima Brand components.

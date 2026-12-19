@@ -94,3 +94,8 @@ jobs:
       - name: Tests
         working-directory: src-tauri
         run: cargo test --locked
+
+      # Лицензии всего, что войдёт в программу на этой системе (sec-dep-licence): та же проверка,
+      # что перед каждой сборкой (beforeBuildCommand).
+      - name: Third-party licences
+        run: node scripts/third-party.mjs

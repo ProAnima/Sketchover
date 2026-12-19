@@ -4,7 +4,12 @@
   "version": "../package.json",
   "identifier": "studio.proanima.sketchover",
   "build": {
-    "frontendDist": "../src"
+    "frontendDist": "../src",
+    "beforeDevCommand": {
+      "script": "node scripts/third-party.mjs",
+      "wait": true
+    },
+    "beforeBuildCommand": "node scripts/third-party.mjs"
   },
   "app": {
     "withGlobalTauri": true,

@@ -106,6 +106,7 @@ export default {
   'update.installing': 'インストール中…',
   'update.failed': 'アップデートを確認できませんでした',
   'about.copied': '情報をコピーしました',
+  'about.licences_missing': 'このビルドにはライセンス一覧が含まれていません。',
   'tray.show': 'キャンバスを表示',
   'tray.quit': '終了',
 };

@@ -1,10 +1,11 @@
 // «О программе» (ProAnima Brand, about-content): иконка, имя, by ProAnima, версия с каналом,
-// копирайт, сайт продукта, «Что нового», обратная связь (fb-entry) и «Скопировать сведения».
-// Адреса знает Rust-сторона.
+// копирайт, сайт продукта, «Что нового», обратная связь (fb-entry), лицензии третьих сторон,
+// конфиденциальность и «Скопировать сведения». Адреса знает Rust-сторона.
 import { lang, t } from '../i18n/index.js';
 import { api } from './api.js';
 import { showToast, showError } from './toast.js';
 import { openFeedback } from './feedback.js';
+import { openLicences } from './licences.js';
 
 const $ = (s) => document.querySelector(s);
 
@@ -24,6 +25,8 @@ export function initAbout(appInfo) {
   $('#about-site').addEventListener('click', () => api.openLink('site', lang()).catch((e) => showError(String(e))));
   $('#about-changes').addEventListener('click', () => api.openLink('changes', lang()).catch((e) => showError(String(e))));
   $('#about-feedback').addEventListener('click', openFeedback);
+  $('#about-licences').addEventListener('click', openLicences);
+  $('#about-privacy').addEventListener('click', () => api.openLink('privacy', lang()).catch((e) => showError(String(e))));
   $('#about-copy').addEventListener('click', () => {
     api.copyDetails(lang()).then(() => showToast(t('about.copied'), { tone: 'success' }), (e) => showError(String(e)));
   });

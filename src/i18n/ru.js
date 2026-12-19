@@ -106,6 +106,7 @@ export default {
   'update.installing': 'Устанавливаем…',
   'update.failed': 'Не удалось проверить обновления',
   'about.copied': 'Сведения скопированы',
+  'about.licences_missing': 'В этой сборке нет списка лицензий.',
   'tray.show': 'Показать холст',
   'tray.quit': 'Выход',
 };

@@ -106,6 +106,7 @@ export default {
   'update.installing': 'Instalando…',
   'update.failed': 'No se pudieron comprobar las actualizaciones',
   'about.copied': 'Datos copiados',
+  'about.licences_missing': 'Esta compilación no incluye la lista de licencias.',
   'tray.show': 'Mostrar lienzo',
   'tray.quit': 'Salir',
 };

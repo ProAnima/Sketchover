@@ -13,6 +13,7 @@ export const api = {
   openLink: (kind, language) => invoke('open_link', { kind, language }),
   sendFeedback: (message, email, image, language) => invoke('send_feedback', { message, email, image, language }),
   copyDetails: (language) => invoke('copy_details', { language }),
+  licences: () => invoke('about_licences'),
   resetSettings: () => invoke('reset_settings'),
   setKeys: (keys) => invoke('set_keys', { keys }),
   setTapKey: (key) => invoke('set_tap_key', { key }),
