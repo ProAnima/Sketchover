@@ -106,6 +106,7 @@ export default {
   'update.installing': 'جارٍ التثبيت…',
   'update.failed': 'تعذّر التحقق من التحديثات',
   'about.copied': 'تم نسخ المعلومات',
+  'about.licences_missing': 'لا تتضمن هذه النسخة قائمة التراخيص.',
   'tray.show': 'إظهار اللوحة',
   'tray.quit': 'إنهاء',
 };

@@ -193,7 +193,7 @@ async fn send_feedback(
     feedback::send(form, &version, &language).await
 }
 
-/// Ссылка «О программе» по виду (`site`, `changes`) на языке интерфейса.
+/// Ссылка «О программе» по виду (`site`, `privacy`, `changes`) на языке интерфейса.
 #[tauri::command]
 fn open_link(app: AppHandle, kind: String, language: String) -> Result<(), String> {
     if !LANGS.contains(&language.as_str()) {
@@ -201,6 +201,12 @@ fn open_link(app: AppHandle, kind: String, language: String) -> Result<(), Strin
     }
     let url = about::link(&kind, &language).ok_or("invalid")?;
     about::open(&app, &url)
+}
+
+/// «Лицензии третьих сторон»: текст списка, собранного при сборке.
+#[tauri::command]
+fn about_licences(app: AppHandle) -> Result<String, String> {
+    about::licences(&app)
 }
 
 /// «Скопировать сведения»: версия, канал, система и язык интерфейса — в буфер обмена.
@@ -385,6 +391,7 @@ pub fn run() {
             open_link,
             send_feedback,
             copy_details,
+            about_licences,
             reset_settings,
             set_statistics,
             set_keys,
