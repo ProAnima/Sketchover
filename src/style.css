@@ -327,6 +327,14 @@ body.shooting #dock, body.shooting #help { display: none; }
 dialog.dialog { width: min(400px, calc(100vw - 24px)); max-height: calc(100vh - 24px); margin: auto; overflow-y: auto; outline: none; animation: pop-in var(--pa-dur-base) var(--pa-ease-enter); }
 dialog.dialog::backdrop { background: var(--pa-scrim); animation: pop-in var(--pa-dur-base) var(--pa-ease-enter); }
 dialog.feedback { width: min(440px, calc(100vw - 24px)); }
+/* Лицензии третьих сторон: длинный текст листается внутри окна, его можно выделить и скопировать. */
+dialog.licences { width: min(720px, calc(100vw - 24px)); }
+.licences-text {
+  max-height: calc(100vh - 200px); margin: 0; padding: var(--pa-space-3); overflow: auto;
+  font: 12px/1.5 var(--pa-font-mono); color: var(--pa-ink); white-space: pre-wrap; overflow-wrap: anywhere;
+  background: var(--pa-surface-1); border: 1px solid var(--pa-line); border-radius: var(--pa-radius-md); user-select: text;
+}
+.licences-text:focus-visible { outline: var(--pa-focus-width) solid var(--pa-accent); outline-offset: 0; }
 /* Вопрос о статистике: два равных ответа. */
 .consent-actions { flex-wrap: wrap; }
 /* Ширина — по подписи: на языках с длинными словами кнопки встают одна под другой. */

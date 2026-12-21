@@ -106,6 +106,7 @@ export default {
   'update.installing': 'Installing…',
   'update.failed': 'Could not check for updates',
   'about.copied': 'Details copied',
+  'about.licences_missing': 'This build has no licence list.',
   'tray.show': 'Show canvas',
   'tray.quit': 'Quit',
 };

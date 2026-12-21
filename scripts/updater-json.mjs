@@ -11,7 +11,7 @@ import { pathToFileURL } from 'node:url';
 
 /**
  * latest.json с установщиком как единственной записью Windows. Обновлятор Tauri ищет сначала
- * `windows-x86_64-<тип сборки>`, потом `windows-x86_64`: копии 0.6.0 и раньше (тип nsis) и копии
+ * `windows-x86_64-<тип сборки>`, потом `windows-x86_64`: копии 0.6.1 и раньше (тип nsis) и копии
  * нового установщика (тип неизвестен) приходят к одной записи. Ссылка — рядом с остальными.
  */
 export function withWindows(latest, { name, signature }) {

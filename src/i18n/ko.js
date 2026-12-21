@@ -106,6 +106,7 @@ export default {
   'update.installing': '설치 중…',
   'update.failed': '업데이트를 확인할 수 없습니다',
   'about.copied': '정보를 복사했습니다',
+  'about.licences_missing': '이 빌드에는 라이선스 목록이 없습니다.',
   'tray.show': '캔버스 표시',
   'tray.quit': '종료',
 };

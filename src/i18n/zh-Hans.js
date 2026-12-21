@@ -106,6 +106,7 @@ export default {
   'update.installing': '正在安装…',
   'update.failed': '无法检查更新',
   'about.copied': '已复制信息',
+  'about.licences_missing': '此版本未包含许可列表。',
   'tray.show': '显示画布',
   'tray.quit': '退出',
 };

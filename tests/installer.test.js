@@ -1,7 +1,7 @@
 // Установщик для Windows — ProAnima Setup (правило бренда `inst-source`) с вшитым
 // src-tauri/installer/setup.toml (scripts/windows-setup.mjs). Здесь манифест сверяется с
 // программой. С PROANIMA_SETUP_E2E=1 на Windows с копией бренда настоящий установщик ставит,
-// обновляет копию 0.6.0 от NSIS и удаляет программу в песочнице Setup (PROANIMA_SETUP_SANDBOX:
+// обновляет прежнюю копию от NSIS и удаляет программу в песочнице Setup (PROANIMA_SETUP_SANDBOX:
 // папки внутри одной тестовой, реестр в HKCU\Software\ProAnimaSetupTest, команды записываются,
 // а не выполняются). Сборка Setup занимает минуты, поэтому в обычном `npm test` этой части нет;
 // её гоняет release.yml перед загрузкой установщика.
@@ -51,6 +51,7 @@ test('установщик для Windows — ProAnima Setup с закреплё
   assert.equal(setupName('1.2.3'), 'Sketchover-Setup-1.2.3.exe', 'один файл <Имя>-Setup-<версия>.exe (inst-file)');
   // Обновлятор запускает установщик с ключами NSIS (/P /UPDATE /R /ARGS), Setup их понимает.
   assert.equal(conf.plugins.updater.windows.installMode, 'passive');
+  assert.match(readFileSync('.github/workflows/release.yml', 'utf8'), /tauri signer sign --app-version /, 'подпись называет версию, как у сборок Tauri');
   assert.deepEqual(payload().map(([, name]) => name), ['sketchover.exe', 'LICENSE.txt', 'NOTICE.txt'], 'Apache-2.0: лицензия и NOTICE едут с программой');
 });
 
@@ -78,7 +79,7 @@ test('манифест: id бренда, языки и тексты интерф
   assert.ok(data.includes(`'{appdata}\\${conf.identifier}', '{localappdata}\\${conf.identifier}'`), 'настройки и данные окна');
 });
 
-test('копия 0.6.0 от NSIS обновляется на месте, автозапуск остаётся (inst-update)', () => {
+test('копия 0.6.1 и раньше от NSIS обновляется на месте, автозапуск остаётся (inst-update)', () => {
   const uninstall = section('uninstall')[0];
   // Ключ удаления NSIS из Tauri — имя продукта. Тот же ключ делает копию своей прежней.
   assert.equal(value(uninstall, 'key'), conf.productName);
@@ -175,7 +176,7 @@ const ENTRY = 'Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\Sketchov
 const RUN = 'Software\\Microsoft\\Windows\\CurrentVersion\\Run';
 const WEBVIEW2 = 'SOFTWARE\\WOW6432Node\\Microsoft\\EdgeUpdate\\Clients\\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}';
 
-test('ProAnima Setup ставит, обновляет копию 0.6.0 от NSIS и удаляет Sketchover (песочница)', { skip, timeout: 1_800_000 }, (t) => {
+test('ProAnima Setup ставит, обновляет прежнюю копию от NSIS и удаляет Sketchover (песочница)', { skip, timeout: 1_800_000 }, (t) => {
   const program = buildSetup(setupSource(brand));
   const work = mkdtempSync(join(tmpdir(), 'sketchover-setup-'));
   const sandboxes = [];
@@ -230,7 +231,7 @@ test('ProAnima Setup ставит, обновляет копию 0.6.0 от NSIS
   assert.ok(existsSync(join(settings, 'settings.json')), 'настройки остаются, пока их не попросили удалить');
   assert.match(log, /^remove-after-exit .*uninstall\.exe .*Sketchover whole$/m, 'папка уходит, когда деинсталлятор выйдет');
 
-  // ---- 0.6.0 от NSIS, обновление из программы: те же ключи, что пишет NSIS из Tauri
+  // ---- копия от NSIS (0.6.1 и раньше), обновление из программы: те же ключи, что пишет NSIS из Tauri
   const [old, reg06] = computer('nsis-0.6.0');
   const mine = join(old, 'LocalAppData', 'Sketchover');
   mkdirSync(mine, { recursive: true });

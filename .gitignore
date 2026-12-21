@@ -2,3 +2,5 @@ node_modules/
 dist/
 src-tauri/target/
 src-tauri/gen/
+# Лицензии третьих сторон: пишет scripts/third-party.mjs перед каждой сборкой.
+src/generated/

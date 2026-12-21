@@ -106,6 +106,7 @@ export default {
   'update.installing': 'इंस्टॉल हो रहा है…',
   'update.failed': 'अपडेट की जाँच नहीं हो सकी',
   'about.copied': 'जानकारी कॉपी हो गई',
+  'about.licences_missing': 'इस बिल्ड में लाइसेंस की सूची नहीं है।',
   'tray.show': 'कैनवास दिखाएँ',
   'tray.quit': 'बंद करें',
 };

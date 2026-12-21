@@ -6,9 +6,24 @@ All notable changes to Sketchover. The release workflow takes the notes for each
 
 ### Changed
 
-- **New Windows installer.** Sketchover for Windows now comes as one file, `Sketchover-Setup-X.Y.Z.exe`, built on ProAnima Setup, the installer every ProAnima app shares: one window in the app's colours, all 11 interface languages including Hindi, and the same choices as before (folder, desktop shortcut), with no admin rights. A language you pick in the installer window becomes the app's language on its first start. Installing over 0.6.0 or earlier, by hand or through the built-in updater, updates the same copy in place: the folder, your settings, start with the system and your shortcuts stay.
+- **New Windows installer.** Sketchover for Windows now comes as one file, `Sketchover-Setup-X.Y.Z.exe`, built on ProAnima Setup, the installer every ProAnima app shares: one window in the app's colours, all 11 interface languages including Hindi, and the same choices as before (folder, desktop shortcut), with no admin rights. A language you pick in the installer window becomes the app's language on its first start. Installing over 0.6.1 or earlier, by hand or through the built-in updater, updates the same copy in place: the folder, your settings, start with the system and your shortcuts stay.
 - **macOS disk image in the ProAnima style.** The window of the `.dmg` is dark, with the app's accent colour and the ProAnima fonts, and the labels under the icons stay readable in light and dark mode.
 - **Linux packages.** The app's description in the applications menu is in all 11 languages, the packages carry the copyright and licence files, and the menu gets a sharper 512 px icon.
+
+## [0.6.1]
+
+A security release. The updater and the network libraries move to fixed versions, and About gains the studio's privacy page and the list of third-party licences.
+
+### Security
+
+- **Updater archive library.** The updater now uses zip 9.10.0 in place of 4.6.1, which had flaws in unpacking archives (RUSTSEC-2026-0548, CVE-2026-115905, and five more zip advisories). Thanks for the report in #16.
+- **Network and parsing libraries** moved to fixed versions: rustls 0.23.47, rustls-webpki 0.103.17, webpki-root-certs 1.0.12, serde_json 1.0.157, url 2.5.9 and cookie 0.18.4. A dependency check now finds no known vulnerabilities.
+- When the signature of an update names its version, Sketchover checks that it is the version the update server announced.
+
+### Added
+
+- **Privacy** in Settings, About opens the studio's privacy page in the language of the app.
+- **Third-party licences** in Settings, About shows every library, font and icon set inside Sketchover with its full licence text. The list is gathered automatically each time the app is built.
 
 ## [0.6.0]
 
