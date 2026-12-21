@@ -4,7 +4,7 @@ All notable changes to Sketchover. The release workflow takes the notes for each
 
 ## [0.6.1]
 
-A security release. The updater and the network libraries move to fixed versions, and About gains the studio's privacy page and the list of third-party licences.
+A security release. The updater and the network libraries move to fixed versions, About gains the studio's privacy and legal pages, the list of third-party licences and the build number, and Windows gets the installer every ProAnima app uses.
 
 ### Security
 
@@ -16,6 +16,14 @@ A security release. The updater and the network libraries move to fixed versions
 
 - **Privacy** in Settings, About opens the studio's privacy page in the language of the app.
 - **Third-party licences** in Settings, About shows every library, font and icon set inside Sketchover with its full licence text. The list is gathered automatically each time the app is built.
+- **Legal information** in Settings, About opens the studio's legal page in the language of the app.
+- **Build number** next to the version in About and in Copy details, so a support message names the exact build.
+- The language you pick in the Windows installer becomes the language of the app. It is taken once: later you change it in Settings.
+
+### Changed
+
+- **A new Windows installer.** Sketchover for Windows now comes as one file, `Sketchover-Setup-0.6.1.exe`, the installer every ProAnima app uses: one window in the Sketchover colours, in all 11 languages including Hindi, with a desktop shortcut you can leave out. It needs no administrator rights and installs for you alone. To remove Sketchover, use Installed apps in Windows Settings; your settings stay unless you ask to remove them too. Copies from the earlier installer are updated where they are: press Update in the app or run the new file, and Installed apps shows Sketchover once.
+- **The app icon** is now the ProAnima Sketchover icon, as in About: on the program, its shortcuts, the installers, the taskbar and the Dock.
 
 ## [0.6.0]
 

@@ -119,6 +119,10 @@ pub struct Settings {
     /// обучения: им показывать его не навязываем, а новой установке (файла нет) — показываем.
     #[serde(default = "already_onboarded")]
     pub onboarded: bool,
+    /// `written_at` выбора языка из установщика, который уже взят (`setup_choice.rs`,
+    /// ProAnima Brand `inst-handoff`). Ключ общий для продуктов студии.
+    #[serde(rename = "setup.handoff", skip_serializing_if = "Option::is_none")]
+    pub setup_handoff: Option<u64>,
 }
 
 fn already_onboarded() -> bool {
@@ -144,6 +148,7 @@ impl Default for Settings {
             hold_key: Modifier::HOLD_DEFAULT.name().into(),
             tap_key: Modifier::TAP_DEFAULT.name().into(),
             onboarded: false,
+            setup_handoff: None,
         }
     }
 }
@@ -212,7 +217,8 @@ impl Settings {
     }
 
     /// «Сбросить настройки» (`set-data`): всё по умолчанию, кроме данных и ответов человека —
-    /// номера установки, ответа о статистике, пройденного обучения и решения об автозапуске.
+    /// номера установки, ответа о статистике, пройденного обучения, решения об автозапуске и уже
+    /// взятого языка из установщика.
     pub fn reset(&self) -> Settings {
         Settings {
             install_id: self.install_id.clone(),
@@ -220,6 +226,7 @@ impl Settings {
             statistics_asked: self.statistics_asked,
             onboarded: self.onboarded,
             autostart_default_applied: self.autostart_default_applied,
+            setup_handoff: self.setup_handoff,
             ..Settings::default()
         }
     }
@@ -257,6 +264,15 @@ impl Store {
             store.save();
         }
         store
+    }
+
+    /// Хранилище без файла — для тестов.
+    #[cfg(test)]
+    pub fn in_memory() -> Self {
+        Self {
+            path: None,
+            data: Mutex::new(Settings::default()),
+        }
     }
 
     pub fn get(&self) -> Settings {
@@ -337,7 +353,9 @@ mod tests {
 
     #[test]
     fn reset_keeps_data_and_answers() {
-        let mut s = load(r#"{"language":"de","hotkeyHide":"Alt+KeyH","updates.auto":false}"#);
+        let mut s = load(
+            r#"{"language":"de","hotkeyHide":"Alt+KeyH","updates.auto":false,"setup.handoff":7}"#,
+        );
         s.set_statistics(true);
         s.onboarded = true;
         s.keys.insert("shot".into(), "KeyP".into());
@@ -346,6 +364,11 @@ mod tests {
         assert!(r.updates_auto && r.keys.is_empty() && r.hotkey_hide.is_empty());
         assert_eq!(r.install_id, s.install_id);
         assert!(r.statistics_on() && r.onboarded);
+        assert_eq!(
+            r.setup_handoff,
+            Some(7),
+            "язык из установщика второй раз не берётся"
+        );
     }
 
     #[test]

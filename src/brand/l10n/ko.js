@@ -1,4 +1,4 @@
-// ProAnima Brand 2.13.22: общие строки (ko) из dist/l10n. Не править: node scripts/brand-assets.mjs
+// ProAnima Brand 2.13.31: общие строки (ko) из dist/l10n. Не править: node scripts/brand-assets.mjs
 export default {
   "settings.language.system": "시스템 설정과 동일",
   "settings.title": "설정",

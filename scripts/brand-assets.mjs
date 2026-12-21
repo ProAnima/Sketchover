@@ -11,6 +11,7 @@
 //   src/brand/l10n/<код>.js  общие строки студии (dist/l10n/proanima-common.<код>.json) модулем:
 //                            JSON-модули есть не во всех WebView, а сборщика нет
 //   src/brand/sketchover.png иконка продукта для «О программе» (128 px)
+//   src-tauri/icons/         значок программы: .ico, .icns и PNG 32–512 px из icons/platform/sketchover/
 //   src-tauri/icons/tray/    одноцветный знак продукта для трея (sys-tray): .ico под тёмную и
 //                            светлую панель задач, шаблон для строки меню macOS
 //   src/brand/VERSION        версия бренда, с которой снята копия
@@ -37,6 +38,20 @@ for (const [file, text, mark] of [['dist/css/proanima.css', css, `/* ProAnima Br
 copyFileSync(join(brand, 'dist', 'css', 'proanima.css'), join(target, 'proanima.css'));
 copyFileSync(join(brand, 'dist', 'web', 'pa-icons.js'), join(target, 'pa-icons.js'));
 copyFileSync(join(brand, 'icons', 'platform', 'sketchover', 'png', 'sketchover-128.png'), join(target, 'sketchover.png'));
+// Значок программы (файл, ярлыки, установщики, Dock и панель задач) — значок продукта из бренда.
+const platform = join(brand, 'icons', 'platform', 'sketchover');
+const appIcons = join(root, 'src-tauri', 'icons');
+for (const [from, to] of [
+  ['png/sketchover-32.png', '32x32.png'],
+  ['png/sketchover-64.png', '64x64.png'],
+  ['png/sketchover-128.png', '128x128.png'],
+  ['png/sketchover-256.png', '128x128@2x.png'],
+  ['png/sketchover-512.png', 'icon.png'],
+  ['sketchover.ico', 'icon.ico'],
+  ['sketchover.icns', 'icon.icns'],
+]) {
+  copyFileSync(join(platform, from), join(appIcons, to));
+}
 const tray = join(root, 'src-tauri', 'icons', 'tray');
 mkdirSync(tray, { recursive: true });
 for (const file of ['idle-dark.ico', 'idle-light.ico', 'macos/idleTemplate@2x.png']) {
@@ -67,4 +82,4 @@ for (const [source, name, copyright] of FONTS) {
 }
 
 writeFileSync(join(target, 'VERSION'), `${version}\n`);
-console.log(`ProAnima Brand ${version}: токены, иконки, шрифты, языки, общие строки и иконки продукта записаны в src/brand/ и src-tauri/icons/tray/`);
+console.log(`ProAnima Brand ${version}: токены, иконки, шрифты, языки, общие строки и иконки продукта записаны в src/brand/, src-tauri/icons/ и src-tauri/icons/tray/`);

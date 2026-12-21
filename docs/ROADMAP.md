@@ -85,7 +85,7 @@
 - Переводы, кроме ru и en, сделаны без носителей — перед широким релизом стоит показать им.
 
 ### Установка и запуск
-- Windows — NSIS `.exe` в профиль пользователя (без прав администратора); macOS — один universal `.dmg` (Intel + Apple Silicon), ad-hoc подпись; Linux — AppImage, `.deb`, `.rpm` с зависимостями трея и снимка экрана.
+- Windows: один `Sketchover-Setup-X.Y.Z.exe` из ProAnima Setup, общего установщика студии (`proanima-brand/setup` на закреплённом коммите, правило бренда `inst-source`; с 0.6.1, до этого NSIS из Tauri). Программа даёт только манифест `src-tauri/installer/setup.toml` и значок; окно, языки (все 11) и вид берутся из бренда. Ставит только текущему пользователю, без прав администратора, в `%LOCALAPPDATA%\Programs\Sketchover`; копию от NSIS находит по её записи `Uninstall\Sketchover` и обновляет на месте (та же папка, одна запись, ключи NSIS убираются). Ярлыки: меню «Пуск» всегда, рабочий стол переключателем. Автозапуск у программы свой (настройка), удаление стирает его запись. Удаление оставляет настройки, если не попросить иначе. MSI нет. Язык, выбранный в окне установщика, программа берёт один раз (`setup-choice.json`, настройка `setup.handoff`, `setup_choice.rs`). macOS — один universal `.dmg` (Intel + Apple Silicon), ad-hoc подпись; Linux — AppImage, `.deb`, `.rpm` с зависимостями трея и снимка экрана.
 - Linux собирается на Ubuntu 22.04 — самой старой поддерживаемой LTS: glibc у программы не новее, чем у системы сборки, и AppImage запускается на старых дистрибутивах (так требует каталог AppImage, он проверяет на ней же). `xcap` тянет крейт `pipewire`, которому нужны заголовки PipeWire 1.0, — в CI они из PPA `pipewire-debian/pipewire-upstream`, только для компиляции: программа libpipewire не загружает. Linux-сборки — для Ubuntu 22.04+, Debian 12+, Fedora 36+. Проверка запуском — на 22.04 и 24.04.
 - Запуск вручную сразу открывает холст (иначе после установки кажется, что ничего не произошло); автозапуск с системой (`--hidden`) — тихо в трее.
 - Автозапуск включается сам при первом запуске установленной программы (не в отладочной сборке); выключил в настройках — больше не включаем (`autostartDefaultApplied`).
@@ -93,14 +93,15 @@
 
 ### Сборка и релизы
 - `ci.yml` — на каждый пуш и PR: `npm run check` (синтаксис модулей, импорты, словари) и `npm test` (тесты ядра); `cargo fmt --check`, `cargo clippy -D warnings`, `cargo test` — на Linux, Windows и macOS.
-- `release.yml` — тег `vX.Y.Z` (`npm version patch|minor|major` + `git push --follow-tags`): проверки → черновик релиза → установщики трёх систем, подписанные для автообновления, + `latest.json`. Публикация черновика — вручную.
+- `release.yml` — тег `vX.Y.Z` (`npm version patch|minor|major` + `git push --follow-tags`): проверки → черновик релиза → установщики macOS и Linux, подписанные для автообновления, + `latest.json`. Публикация черновика — вручную.
+- Установщик Windows собирается только у владельца: `npm run setup:windows -- --upload` (`scripts/windows-setup.mjs`): программа, ProAnima Setup, упаковка, подпись minisign с проверкой номера ключа, файл и `.sig` в черновик, `windows-x86_64` в его `latest.json`. Апдейтер запускает установщик с ключами Tauri (`/S /R /UPDATE /ARGS …`, `installMode: quiet`): тихо, затем программа снова. `smoke.yml` для Windows ставит 0.6.0 из NSIS, обновляет её новым установщиком так же, как апдейтер, запускает и удаляет.
 
 ### Обновления через ProAnima Hub
 - `tauri-plugin-updater`: хаб первым, GitHub Releases запасным — `https://hub.proanima.net/v1/sketchover/update/{{target}}/{{arch}}/{{current_version}}`.
 - Случайный `install_id` (UUID) в заголовке `X-Install-Id` — для поэтапной раскатки; по нему же хаб отличает уникальные скачивания и обновления от повторных.
 - Канал `updates.channel` (`stable` или `beta`, выбор в настройках) уходит в хаб параметром `?channel=`; адреса строит `updates.rs`, запасной `latest.json` на GitHub — только стабильные версии. У найденной версии — «Что нового» (заметки из `latest.json`), ставится она только по кнопке «Обновить».
 - Анонимная статистика (`stats.rs`) только с согласия (ProAnima Brand, `stat-consent`). Вопрос задаётся последним шагом первого запуска (`ui/consent.js`), на прежних установках один раз; ответ хранится в `statistics.enabled` и `statistics.asked`. Выключатель лежит в блоке «Конфиденциальность», выключение даёт новый `install_id`. Прежнее `shareStats: true` стояло по умолчанию и согласием не считается, `false` переносится как отказ. После «да»: `launch` при старте и `heartbeat` раз в 5 минут, пока программа работает, — `POST /v1/sketchover/events` с `install_id`, версией, системой и архитектурой. По пульсу хаб считает онлайн. Отладочная сборка ничего не шлёт.
-- Подпись: собственный ключ minisign Sketchover (не общий с Signal Lab — утечка одного не затронет другое). Публичный — в `tauri.conf.json`, приватный и пароль — только в секретах CI (`TAURI_SIGNING_PRIVATE_KEY`, `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`) и у владельца в `~/.tauri/sketchover-updater.*`.
+- Подпись: собственный ключ minisign Sketchover (не общий с Signal Lab — утечка одного не затронет другое). Публичный — в `tauri.conf.json`, приватный и пароль — только в секретах CI (`TAURI_SIGNING_PRIVATE_KEY`, `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`, для macOS и Linux) и у владельца в `~/.tauri/sketchover-updater.*` (для Windows).
 
 ## Релизы
 
@@ -110,9 +111,10 @@
 
 Выпуск версии:
 1. Раздел `## [X.Y.Z]` в `CHANGELOG.md` (из него — описание релиза).
-2. `npm version X.Y.Z && git push --follow-tags` → `release.yml`: проверки → черновик → сборка и подпись → проверка запуском (`smoke.yml`).
-3. Публикация черновика на GitHub — вручную.
-4. Консоль хаба: **Releases → Read from GitHub**, версия в `stable` (можно с частичной раскаткой).
+2. `npm version X.Y.Z && git push --follow-tags` → `release.yml`: проверки → черновик → сборка и подпись macOS и Linux → проверка запуском (`smoke.yml`).
+3. Windows у владельца: `npm run setup:windows -- --upload`, затем `smoke.yml` вручную с этим тегом.
+4. Публикация черновика на GitHub — вручную.
+5. Консоль хаба: **Releases → Read from GitHub**, версия в `stable` (можно с частичной раскаткой).
 
 ## Порядок работ
 

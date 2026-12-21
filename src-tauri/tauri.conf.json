@@ -27,14 +27,13 @@
         "https://github.com/ProAnima/Sketchover/releases/latest/download/latest.json"
       ],
       "windows": {
-        "installMode": "passive"
+        "installMode": "quiet"
       }
     }
   },
   "bundle": {
     "active": true,
     "targets": [
-      "nsis",
       "dmg",
       "app",
       "appimage",
@@ -54,28 +53,6 @@
       "icons/icon.icns",
       "icons/icon.ico"
     ],
-    "windows": {
-      "nsis": {
-        "installMode": "currentUser",
-        "installerIcon": "icons/icon.ico",
-        "languages": [
-          "English",
-          "Russian",
-          "Spanish",
-          "French",
-          "German",
-          "PortugueseBR",
-          "SimpChinese",
-          "Japanese",
-          "Korean",
-          "Arabic"
-        ],
-        "displayLanguageSelector": false,
-        "sidebarImage": "installer/nsis-sidebar.bmp",
-        "headerImage": "installer/nsis-header.bmp",
-        "uninstallerHeaderImage": "installer/nsis-header.bmp"
-      }
-    },
     "macOS": {
       "signingIdentity": "-",
       "minimumSystemVersion": "11.0",
