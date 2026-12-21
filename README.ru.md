@@ -25,7 +25,7 @@ Tauri 2 (Rust) + чистый JS без сборки. Интерфейс на 11
 
 | Система | Файл | Как поставить |
 |---|---|---|
-| Windows 10/11 | `Sketchover_X.Y.Z_x64-setup.exe` | Запустить и нажать «Установить». Права администратора не нужны. |
+| Windows 10/11 | `Sketchover-Setup-X.Y.Z.exe` | Запустить и нажать «Установить». Права администратора не нужны: программа ставится только вам, окно установки на всех 11 языках. Тот же файл обновляет программу, удалить её можно в «Параметрах», раздел «Приложения». |
 | macOS 11+ (Intel и Apple Silicon) | `Sketchover_X.Y.Z_universal.dmg` | Открыть и перетащить Sketchover в «Программы». |
 | Linux (Ubuntu 22.04+, Debian 12+, Fedora 36+) | `Sketchover_X.Y.Z_amd64.AppImage` | Сделать исполняемым (`chmod +x`) и запустить. |
 | Ubuntu, Debian, Mint | `Sketchover_X.Y.Z_amd64.deb` | Двойной клик или `sudo apt install ./Sketchover_*.deb`. |
@@ -50,7 +50,7 @@ npm install
 npm start
 ```
 
-`npm run build` — установщик для текущей системы (на Windows: `npm run build -- --bundles nsis`). Установщики для всех систем собирает CI — см. «Выпуск версии».
+`npm run build` — установщики macOS и Linux на своей системе. Установщик для Windows — ProAnima Setup, общий установщик студии: `npm run setup:windows -- --no-sign` (`scripts/windows-setup.mjs`) собирает программу, берёт `setup/` из репозитория ProAnima Brand (закрытый, рядом с этим репозиторием) на закреплённом коммите, собирает его с манифестом [src-tauri/installer/setup.toml](src-tauri/installer/setup.toml) и упаковывает всё в один `src-tauri/target/release/bundle/setup/Sketchover-Setup-X.Y.Z.exe`. Копию, поставленную прежним установщиком NSIS (до 0.6.0), он обновляет на месте: та же папка, одна запись в списке программ.
 
 ## Управление
 
@@ -100,9 +100,20 @@ npm start
 npm version patch
 ```
 
-Сначала — раздел `## [X.Y.Z]` в [CHANGELOG.md](CHANGELOG.md): из него берутся заметки релиза. `npm version` (`patch`, `minor`, `major` или номер) поднимает версию в `package.json` и `src-tauri/Cargo.toml`, коммитит и ставит тег `vX.Y.Z`. После `git push --follow-tags` GitHub Actions (`.github/workflows/release.yml`) проверяет код, собирает установщики для Windows, macOS и Linux, подписывает их для автообновления и кладёт в **черновик** релиза вместе с `latest.json`. Перед черновиком установщики проходят проверку запуском на всех трёх системах (`smoke.yml`): установка, старт, снимок экрана. Опубликовать черновик — вручную, после проверки; затем в консоли ProAnima Hub: **Releases → Read from GitHub** и перевести версию в `stable` — только тогда её получат установленные приложения (в `beta` — только те, где в настройках выбран канал «Бета»).
+Сначала — раздел `## [X.Y.Z]` в [CHANGELOG.md](CHANGELOG.md): из него берутся заметки релиза. `npm version` (`patch`, `minor`, `major` или номер) поднимает версию в `package.json` и `src-tauri/Cargo.toml`, коммитит и ставит тег `vX.Y.Z`. После `git push --follow-tags` GitHub Actions (`.github/workflows/release.yml`) проверяет код, собирает установщики для macOS и Linux, подписывает их для автообновления и кладёт в **черновик** релиза вместе с `latest.json`; эти установщики проходят проверку запуском (`smoke.yml`): установка, старт, снимок экрана.
 
-Секреты репозитория: `TAURI_SIGNING_PRIVATE_KEY` и `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` — ключ подписи обновлений (публичная половина — в `src-tauri/tauri.conf.json`).
+Установщик для Windows собирается только на компьютере владельца. Когда release.yml закончил, из чистой копии на теге:
+
+```powershell
+npm ci
+npm run setup:windows -- --upload
+```
+
+Скрипт собирает программу и установщик, подписывает его для автообновления ключом из `~/.tauri/sketchover-updater.key` (пароль в `~/.tauri/sketchover-updater.password`; или переменные `TAURI_SIGNING_PRIVATE_KEY` и `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`), сверяет ключ с `plugins.updater.pubkey`, кладёт `Sketchover-Setup-X.Y.Z.exe` и `.sig` в черновик и дописывает `windows-x86_64` в его `latest.json`. Нужен `gh`, вошедший в аккаунт с правом записи в репозиторий. Затем на вкладке Actions запустить **Smoke** с этим тегом: на чистой Windows новый установщик встаёт поверх 0.6.0 из NSIS с ключами апдейтера (`/P /R /UPDATE /ARGS`), программа запускается снова, затем удаляется.
+
+Опубликовать черновик — вручную, после проверки; затем в консоли ProAnima Hub: **Releases → Read from GitHub** и перевести версию в `stable` — только тогда её получат установленные приложения (в `beta` — только те, где в настройках выбран канал «Бета»).
+
+Секреты репозитория: `TAURI_SIGNING_PRIVATE_KEY` и `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` — ключ подписи обновлений для macOS и Linux (публичная половина — в `src-tauri/tauri.conf.json`); тот же ключ у владельца в `~/.tauri/` подписывает установщик для Windows.
 
 Проверки локально: `npm run check` (интерфейс), `npm test` (тесты ядра), `cargo clippy --all-targets -- -D warnings` и `cargo test` в `src-tauri/`.
 
@@ -116,8 +127,9 @@ src/           интерфейс (ES-модули, без сборки)
   i18n/        словари 11 языков
 src-tauri/     процесс ОС на Rust: окно-оверлей и сквозные клики, опрос Alt, трей, хоткей,
                настройки, снимок экрана, обновления, анонимная статистика
-scripts/       проверки интерфейса (npm run check), синхронизация версии, файлы бренда (brand-assets.mjs)
-.github/       CI и сборка установщиков по тегу
+scripts/       проверки интерфейса (npm run check), синхронизация версии, файлы бренда (brand-assets.mjs),
+               установщик для Windows (windows-setup.mjs)
+.github/       CI, сборка установщиков macOS и Linux по тегу, проверка установщиков запуском
 docs/ROADMAP.md  план развития
 ```
 
