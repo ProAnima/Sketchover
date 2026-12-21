@@ -1,0 +1,5 @@
+{
+  "comment": "Коммит ProAnima/proanima-brand, из setup/ которого (ProAnima Setup) собирается установщик для Windows. Его читают scripts/windows-setup.mjs и .github/actions/proanima-setup; переносить только на коммит бренда, который уже отправлен на GitHub.",
+  "commit": "8799e93c7c96c9eb448b1d7076b17376272ff757",
+  "brand": "2.13.32"
+}

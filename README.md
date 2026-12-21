@@ -45,7 +45,7 @@ Get the installer for your system from the [latest release](https://github.com/P
 
 | System | File | Install |
 |---|---|---|
-| Windows 10/11 | `Sketchover_X.Y.Z_x64-setup.exe` | Run it and click Install. No admin rights needed. |
+| Windows 10/11 | `Sketchover-Setup-X.Y.Z.exe` | Run it and click Install. No admin rights needed. Installing over an earlier version updates it in place and keeps your settings. |
 | macOS 11+ (Intel and Apple Silicon) | `Sketchover_X.Y.Z_universal.dmg` | Open it and drag Sketchover to Applications. |
 | Linux (Ubuntu 22.04+, Debian 12+, Fedora 36+) | `Sketchover_X.Y.Z_amd64.AppImage` | `chmod +x` it and run. |
 | Ubuntu, Debian, Mint | `Sketchover_X.Y.Z_amd64.deb` | Double-click, or `sudo apt install ./Sketchover_*.deb`. |
@@ -116,7 +116,8 @@ You need Node.js and Rust.
 ```bash
 npm install
 npm start          # run in development
-npm run build      # installer for the current system
+npm run build      # macOS or Linux installer for the current system
+node scripts/windows-setup.mjs   # Windows installer (ProAnima Setup; needs ProAnima Brand next to this folder)
 npm run check      # interface checks
 npm test           # core logic tests
 ```

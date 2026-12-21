@@ -25,7 +25,7 @@ Tauri 2 (Rust) + чистый JS без сборки. Интерфейс на 11
 
 | Система | Файл | Как поставить |
 |---|---|---|
-| Windows 10/11 | `Sketchover_X.Y.Z_x64-setup.exe` | Запустить и нажать «Установить». Права администратора не нужны. |
+| Windows 10/11 | `Sketchover-Setup-X.Y.Z.exe` | Запустить и нажать «Установить». Права администратора не нужны. Установка поверх прежней версии обновляет её на месте, настройки остаются. |
 | macOS 11+ (Intel и Apple Silicon) | `Sketchover_X.Y.Z_universal.dmg` | Открыть и перетащить Sketchover в «Программы». |
 | Linux (Ubuntu 22.04+, Debian 12+, Fedora 36+) | `Sketchover_X.Y.Z_amd64.AppImage` | Сделать исполняемым (`chmod +x`) и запустить. |
 | Ubuntu, Debian, Mint | `Sketchover_X.Y.Z_amd64.deb` | Двойной клик или `sudo apt install ./Sketchover_*.deb`. |
@@ -50,7 +50,7 @@ npm install
 npm start
 ```
 
-`npm run build` — установщик для текущей системы (на Windows: `npm run build -- --bundles nsis`). Установщики для всех систем собирает CI — см. «Выпуск версии».
+`npm run build` — установщик для macOS или Linux. Для Windows — `node scripts/windows-setup.mjs`: ProAnima Setup, общий установщик студии, ему нужна копия ProAnima Brand рядом с этой папкой. Установщики для всех систем собирает CI — см. «Выпуск версии».
 
 ## Управление
 
