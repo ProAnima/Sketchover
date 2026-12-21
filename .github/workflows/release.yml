@@ -1,5 +1,8 @@
 # Тег версии (vX.Y.Z — его ставит `npm version`) → черновик релиза на GitHub с установщиками
-# для Windows, macOS и Linux, подписанными для автообновления, и latest.json для ProAnima Hub.
+# для macOS и Linux, подписанными для автообновления, и latest.json для ProAnima Hub.
+# Установщик для Windows (ProAnima Setup, правило бренда inst-source) здесь не собирается: его
+# собирает владелец на своём компьютере и кладёт в этот же черновик —
+# `npm run setup:windows -- --upload` (scripts/windows-setup.mjs), после этого workflow.
 # Опубликовать черновик — решение человека: проверить его на странице релизов.
 name: Release
 
@@ -69,9 +72,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: Windows
-            os: windows-latest
-            args: --bundles nsis
           - name: macOS
             os: macos-latest
             # Один .dmg для Intel и Apple Silicon.
@@ -129,9 +129,9 @@ jobs:
           releaseId: ${{ needs.draft.outputs.id }}
           args: ${{ matrix.args }} --config src-tauri/tauri.updater.conf.json
           includeUpdaterJson: true
-          updaterJsonPreferNsis: true
 
-  # Перед публикацией: установщики из черновика ставятся и запускаются на всех трёх системах.
+  # Перед публикацией: установщики из черновика ставятся и запускаются на macOS и Linux.
+  # Windows проверяется тем же smoke.yml вручную, когда владелец положит установщик в черновик.
   smoke:
     name: Smoke
     needs: build
@@ -141,3 +141,4 @@ jobs:
     uses: ./.github/workflows/smoke.yml
     with:
       tag: ${{ inputs.tag || github.ref_name }}
+      windows: false
