@@ -2,7 +2,8 @@
 
 use std::collections::BTreeMap;
 use std::fs;
-use std::path::PathBuf;
+use std::io::Read;
+use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
 use serde::{Deserialize, Serialize};
@@ -26,6 +27,12 @@ pub const SYSTEM_LANGUAGE: &str = "system";
 pub fn valid_language(language: &str) -> bool {
     language == SYSTEM_LANGUAGE || LANGS.contains(&language)
 }
+
+/// Файл, которым ProAnima Setup передаёт язык, выбранный в его окне (`inst-handoff`): лежит в
+/// папке установки, рядом с программой.
+pub const SETUP_CHOICE_FILE: &str = "setup-choice.json";
+/// Установщик пишет пару полей; файл больше — не его.
+const SETUP_CHOICE_MAX: u64 = 4096;
 
 /// Каналы обновлений (`upd-channels`); первый — по умолчанию.
 pub const CHANNELS: [&str; 2] = ["stable", "beta"];
@@ -119,6 +126,16 @@ pub struct Settings {
     /// обучения: им показывать его не навязываем, а новой установке (файла нет) — показываем.
     #[serde(default = "already_onboarded")]
     pub onboarded: bool,
+    /// `written_at` файла установщика, который уже применили (`SETUP_CHOICE_FILE`).
+    #[serde(rename = "setup.handoff")]
+    pub setup_handoff: u64,
+}
+
+/// Что передаёт установщик; палитры у Sketchover одна, поле `theme` не нужно.
+#[derive(Deserialize)]
+struct SetupChoice {
+    language: Option<String>,
+    written_at: u64,
 }
 
 fn already_onboarded() -> bool {
@@ -144,6 +161,7 @@ impl Default for Settings {
             hold_key: Modifier::HOLD_DEFAULT.name().into(),
             tap_key: Modifier::TAP_DEFAULT.name().into(),
             onboarded: false,
+            setup_handoff: 0,
         }
     }
 }
@@ -196,6 +214,22 @@ impl Settings {
         self
     }
 
+    /// Язык из окна установщика — один раз на каждый файл: дальше язык меняется в настройках.
+    /// Возвращает, изменилось ли что-нибудь. Чужой код языка не берём, но файл помечаем.
+    pub fn take_setup_choice(&mut self, text: &str) -> bool {
+        let Ok(choice) = serde_json::from_str::<SetupChoice>(text) else {
+            return false;
+        };
+        if choice.written_at == 0 || choice.written_at == self.setup_handoff {
+            return false;
+        }
+        self.setup_handoff = choice.written_at;
+        if let Some(language) = choice.language.filter(|l| LANGS.contains(&l.as_str())) {
+            self.language = language;
+        }
+        true
+    }
+
     /// Можно ли отправлять статистику: только после ответа «да».
     pub fn statistics_on(&self) -> bool {
         self.statistics_asked && self.statistics_enabled
@@ -213,9 +247,11 @@ impl Settings {
 
     /// «Сбросить настройки» (`set-data`): всё по умолчанию, кроме данных и ответов человека —
     /// номера установки, ответа о статистике, пройденного обучения и решения об автозапуске.
+    /// Файл установщика тоже остаётся применённым: иначе сброс вернул бы его язык.
     pub fn reset(&self) -> Settings {
         Settings {
             install_id: self.install_id.clone(),
+            setup_handoff: self.setup_handoff,
             statistics_enabled: self.statistics_enabled,
             statistics_asked: self.statistics_asked,
             onboarded: self.onboarded,
@@ -259,6 +295,26 @@ impl Store {
         store
     }
 
+    /// Язык, выбранный в окне установщика (`take_setup_choice`), из папки установки `dir`.
+    pub fn take_setup_choice(&self, dir: &Path) {
+        let Ok(file) = fs::File::open(dir.join(SETUP_CHOICE_FILE)) else {
+            return;
+        };
+        let mut text = String::new();
+        if file
+            .take(SETUP_CHOICE_MAX + 1)
+            .read_to_string(&mut text)
+            .is_err()
+            || text.len() as u64 > SETUP_CHOICE_MAX
+        {
+            return;
+        }
+        let mut settings = self.get();
+        if settings.take_setup_choice(&text) {
+            self.update(|s| *s = settings);
+        }
+    }
+
     pub fn get(&self) -> Settings {
         self.data.lock().unwrap_or_else(|e| e.into_inner()).clone()
     }
@@ -284,6 +340,58 @@ impl Store {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_setup_language_is_taken_once_per_file() {
+        let mut s = Settings::default();
+        assert!(s.take_setup_choice(r#"{"language":"pt-BR","written_at":1766000000}"#));
+        assert_eq!(
+            (s.language.as_str(), s.setup_handoff),
+            ("pt-BR", 1_766_000_000)
+        );
+        s.language = "en".into();
+        assert!(
+            !s.take_setup_choice(r#"{"language":"pt-BR","written_at":1766000000}"#),
+            "тот же файл"
+        );
+        assert_eq!(s.language, "en", "дальше язык меняется в настройках");
+        assert!(
+            s.take_setup_choice(r#"{"language":"ar","theme":"x","written_at":1766000001}"#),
+            "новая установка"
+        );
+        assert_eq!(s.language, "ar");
+        assert_eq!(
+            s.reset().setup_handoff,
+            1_766_000_001,
+            "сброс не возвращает язык установщика"
+        );
+    }
+
+    #[test]
+    fn a_broken_setup_choice_changes_no_language() {
+        for text in [
+            "",
+            "not json",
+            r#"{"language":"ru"}"#,
+            r#"{"language":"ru","written_at":"1766000000"}"#,
+            r#"{"language":"ru","written_at":0}"#,
+            r#"{"language":"ru","written_at":-1}"#,
+        ] {
+            let mut s = Settings::default();
+            assert!(!s.take_setup_choice(text), "{text}");
+            assert_eq!(s, Settings::default(), "{text}");
+        }
+        let mut s = Settings::default();
+        assert!(
+            s.take_setup_choice(r#"{"language":"xx","written_at":5}"#),
+            "файл помечен"
+        );
+        assert_eq!(
+            (s.language.as_str(), s.setup_handoff),
+            (SYSTEM_LANGUAGE, 5),
+            "чужой код не берём"
+        );
+    }
 
     #[test]
     fn missing_or_broken_values_get_defaults() {

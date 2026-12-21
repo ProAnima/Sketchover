@@ -351,6 +351,14 @@ pub fn run() {
             app.set_activation_policy(tauri::ActivationPolicy::Accessory);
             let handle = app.handle();
             let store = Store::load(handle);
+            // Язык из окна установщика для Windows (ProAnima Setup) — рядом с программой.
+            if let Some(dir) = std::env::current_exe()
+                .ok()
+                .as_deref()
+                .and_then(std::path::Path::parent)
+            {
+                store.take_setup_choice(dir);
+            }
             let saved = store.get();
             let clicks = app.state::<overlay::ClickThrough>();
             clicks.set_hold(
