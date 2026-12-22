@@ -50,6 +50,7 @@
       "icons/32x32.png",
       "icons/128x128.png",
       "icons/128x128@2x.png",
+      "icons/icon.png",
       "icons/icon.icns",
       "icons/icon.ico"
     ],
@@ -78,14 +79,24 @@
           "libayatana-appindicator3-1",
           "libpipewire-0.3-0t64 | libpipewire-0.3-0",
           "libxrandr2"
-        ]
+        ],
+        "desktopTemplate": "installer/linux.desktop",
+        "files": {
+          "/usr/share/doc/sketchover/copyright": "../NOTICE",
+          "/usr/share/doc/sketchover/LICENSE": "../LICENSE"
+        }
       },
       "rpm": {
         "depends": [
           "libayatana-appindicator-gtk3",
           "pipewire-libs",
           "libXrandr"
-        ]
+        ],
+        "desktopTemplate": "installer/linux.desktop",
+        "files": {
+          "/usr/share/doc/sketchover/NOTICE": "../NOTICE",
+          "/usr/share/licenses/sketchover/LICENSE": "../LICENSE"
+        }
       }
     },
     "license": "Apache-2.0"

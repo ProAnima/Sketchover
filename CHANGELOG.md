@@ -26,6 +26,8 @@ A security release. The updater and the network libraries move to fixed versions
 - **Feedback** answers the ProAnima Hub check that a person is sending it, so the form keeps working when that check is on.
 - **A new Windows installer.** Sketchover for Windows now comes as one file, `Sketchover-Setup-0.6.1.exe`, the installer every ProAnima app uses: one window in the Sketchover colours, in all 11 languages including Hindi, with a desktop shortcut you can leave out. It needs no administrator rights and installs for you alone. To remove Sketchover, use Installed apps in Windows Settings; your settings stay unless you ask to remove them too. Copies from the earlier installer are updated where they are: press Update in the app or run the new file, and Installed apps shows Sketchover once.
 - **The app icon** is now the ProAnima Sketchover icon, as in About: on the program, its shortcuts, the installers, the taskbar and the Dock.
+- **The macOS disk image** opens in the same look as the Windows installer: dark, in the Sketchover colours, with labels you can read in light and dark mode.
+- **Linux packages** describe Sketchover in the applications menu in all 11 languages, bring a sharper 512 px icon, and include the copyright notice and the licence.
 
 ## [0.6.0]
 
