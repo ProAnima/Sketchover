@@ -50,8 +50,15 @@ pub async fn check_update(
     pending: State<'_, Pending>,
 ) -> Result<Option<Found>, String> {
     let settings = store.get();
+    let closing = app.clone();
     let update = app
         .updater_builder()
+        // На Windows установка завершает программу мимо `RunEvent::Exit`: сеанс дописываем здесь.
+        // Свой обработчик заменяет стандартный, поэтому уборку Tauri зовём сами.
+        .on_before_exit(move || {
+            crate::stats::finish(&closing);
+            closing.cleanup_before_exit();
+        })
         .endpoints(endpoints(&settings.updates_channel))
         .map_err(text)?
         .header("X-Install-Id", settings.install_id)

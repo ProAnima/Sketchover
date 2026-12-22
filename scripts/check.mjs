@@ -1,7 +1,8 @@
 // Проверки интерфейса без сборщика и зависимостей (npm run check):
 // синтаксис каждого модуля, что каждый импорт ссылается на существующий экспорт,
 // что все словари локализации содержат одни и те же ключи, по словарю на каждый язык набора бренда
-// и ни одной общей строки бренда (они берутся из src/brand/l10n как есть).
+// и ни одной общей строки бренда (они берутся из src/brand/l10n как есть),
+// что общее ядро src-tauri/client не правили.
 import { execFileSync } from 'node:child_process';
 import { copyFileSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -92,6 +93,11 @@ for (const lang of dicts) {
   if (missing.length) errors.push(`i18n/${lang}: нет ключей ${missing.join(', ')}`);
   if (extra.length) errors.push(`i18n/${lang}: лишние ключи ${extra.join(', ')}`);
 }
+
+// 4. Общее ядро студии — копия из ProAnima Brand без правок.
+const { differences } = await import(pathToFileURL(join('src-tauri', 'client', 'check.mjs')).href);
+const edited = differences(join('src-tauri', 'client'));
+if (edited.length) errors.push(`src-tauri/client: отличается от ProAnima Brand: ${edited.join(', ')}`);
 
 console.log(`Модулей: ${files.length}, импортов: ${imports}, ключей локализации: ${reference.size}`);
 if (errors.length) {
