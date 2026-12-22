@@ -26,11 +26,11 @@ import { homedir, tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-// ProAnima Brand 2.16.0: ProAnima Setup на 11 языках, три компоновки окна (layout), ключи
+// ProAnima Brand 2.17.0: ProAnima Setup на 11 языках, три компоновки окна (layout), ключи
 // tauri-plugin-updater (с /R программа запускается снова и после неудачного обновления),
-// правила inst-*.
+// правила inst-*. Удаление не трогает файлы человека, если они лежали в папке до установки.
 // Сменить установщик — сначала изменение в setup/ бренда, затем новый коммит здесь.
-const SETUP_COMMIT = '3a1cc787b54e1412686b2c6b18663d5966a93a95';
+const SETUP_COMMIT = '6304cdc4c252fc733ddde38df53322d684f26da4';
 const REPO = 'ProAnima/Sketchover';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
