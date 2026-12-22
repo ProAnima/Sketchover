@@ -5,6 +5,7 @@ use std::fs;
 use std::path::PathBuf;
 use std::sync::Mutex;
 
+use proanima_client::Consent;
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Manager};
 
@@ -170,8 +171,8 @@ impl Settings {
         if self.hotkey.trim().is_empty() || self.hotkey == LEGACY_HOTKEY {
             self.hotkey = DEFAULT_HOTKEY.into();
         }
-        if uuid::Uuid::parse_str(&self.install_id).is_err() {
-            self.renew_install_id();
+        if !proanima_client::is_install_id(&self.install_id) {
+            self.install_id = proanima_client::new_install_id();
         }
         // Прежний выключатель: «да» стояло по умолчанию без вопроса и согласием не считается —
         // спросим. Отказ остаётся отказом, второй раз не спрашиваем.
@@ -201,19 +202,24 @@ impl Settings {
         self
     }
 
-    /// Можно ли отправлять статистику: только после ответа «да».
-    pub fn statistics_on(&self) -> bool {
-        self.statistics_asked && self.statistics_enabled
+    /// Ответ о статистике для общего ядра (`client/`): оно решает, что и когда отправлять.
+    pub fn consent(&self) -> Consent {
+        Consent {
+            enabled: self.statistics_enabled,
+            asked: self.statistics_asked,
+            install_id: self.install_id.clone(),
+            channel: self.updates_channel.clone(),
+        }
     }
 
     /// Ответ на вопрос о статистике или выключатель в настройках. Выключение даёт новый
     /// install_id: прежние события хаб больше не свяжет с этой установкой.
     pub fn set_statistics(&mut self, enabled: bool) {
-        if self.statistics_on() && !enabled {
-            self.renew_install_id();
-        }
-        self.statistics_enabled = enabled;
-        self.statistics_asked = true;
+        let mut consent = self.consent();
+        consent.answer(enabled);
+        self.statistics_enabled = consent.enabled;
+        self.statistics_asked = consent.asked;
+        self.install_id = consent.install_id;
     }
 
     /// «Сбросить настройки» (`set-data`): всё по умолчанию, кроме данных и ответов человека —
@@ -229,10 +235,6 @@ impl Settings {
             setup_handoff: self.setup_handoff,
             ..Settings::default()
         }
-    }
-
-    fn renew_install_id(&mut self) {
-        self.install_id = uuid::Uuid::new_v4().to_string();
     }
 }
 
@@ -307,10 +309,13 @@ mod tests {
         let s = s.sanitize();
         assert_eq!(s.language, SYSTEM_LANGUAGE);
         assert_eq!(s.hotkey, DEFAULT_HOTKEY);
-        assert!(uuid::Uuid::parse_str(&s.install_id).is_ok());
+        assert!(proanima_client::is_install_id(&s.install_id));
         assert!(s.updates_auto);
         assert_eq!(s.updates_channel, "stable");
-        assert!(!s.statistics_on(), "статистика выключена, пока не спросили");
+        assert!(
+            !s.consent().is_on(),
+            "статистика выключена, пока не спросили"
+        );
         assert!(!s.autostart_default_applied);
         assert!(s.keys.is_empty());
         assert_eq!(s.tap_key, Modifier::TAP_DEFAULT.name());
@@ -363,7 +368,7 @@ mod tests {
         assert_eq!(r.language, SYSTEM_LANGUAGE);
         assert!(r.updates_auto && r.keys.is_empty() && r.hotkey_hide.is_empty());
         assert_eq!(r.install_id, s.install_id);
-        assert!(r.statistics_on() && r.onboarded);
+        assert!(r.consent().is_on() && r.onboarded);
         assert_eq!(
             r.setup_handoff,
             Some(7),
@@ -399,27 +404,27 @@ mod tests {
     #[test]
     fn statistics_wait_for_an_answer() {
         let fresh = Settings::default().sanitize();
-        assert!(!fresh.statistics_asked && !fresh.statistics_on());
+        assert!(!fresh.statistics_asked && !fresh.consent().is_on());
         let forged = load(r#"{"statistics.enabled":true}"#);
-        assert!(!forged.statistics_on(), "без ответа «да» не считается");
+        assert!(!forged.consent().is_on(), "без ответа «да» не считается");
         let yes = load(r#"{"statistics.enabled":true,"statistics.asked":true}"#);
-        assert!(yes.statistics_on());
+        assert!(yes.consent().is_on());
         let no = load(r#"{"statistics.enabled":false,"statistics.asked":true}"#);
-        assert!(!no.statistics_on());
+        assert!(!no.consent().is_on());
     }
 
     #[test]
     fn old_share_stats_is_migrated() {
         let old_default = load(r#"{"shareStats":true}"#);
         assert!(
-            !old_default.statistics_asked && !old_default.statistics_on(),
+            !old_default.statistics_asked && !old_default.consent().is_on(),
             "прежнее «да» по умолчанию — не согласие: спросим один раз"
         );
         let missing = load(r#"{"hotkey":"Alt+Backquote"}"#);
-        assert!(!missing.statistics_asked && !missing.statistics_on());
+        assert!(!missing.statistics_asked && !missing.consent().is_on());
         let refused = load(r#"{"shareStats":false}"#);
         assert!(
-            refused.statistics_asked && !refused.statistics_on(),
+            refused.statistics_asked && !refused.consent().is_on(),
             "отказ остаётся отказом"
         );
         let saved = serde_json::to_string(&refused).unwrap();
@@ -433,12 +438,12 @@ mod tests {
         let mut s = Settings::default().sanitize();
         let first = s.install_id.clone();
         s.set_statistics(true);
-        assert!(s.statistics_on());
+        assert!(s.consent().is_on());
         assert_eq!(s.install_id, first, "согласие id не меняет");
         s.set_statistics(false);
-        assert!(s.statistics_asked && !s.statistics_on());
+        assert!(s.statistics_asked && !s.consent().is_on());
         assert_ne!(s.install_id, first, "выключил — новый номер установки");
-        assert!(uuid::Uuid::parse_str(&s.install_id).is_ok());
+        assert!(proanima_client::is_install_id(&s.install_id));
         let second = s.install_id.clone();
         s.set_statistics(true);
         assert_eq!(s.install_id, second);

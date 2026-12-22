@@ -33,11 +33,12 @@ tauri-plugin-clipboard-manager = "2"
 tauri-plugin-opener = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-uuid = { version = "1", features = ["v4"] }
+# Общее ядро студии: статистика и обращения в ProAnima Hub. Копия из ProAnima Brand, не правится.
+proanima-client = { path = "client" }
 # Картинка холста к обращению приходит из интерфейса строкой base64. Пакет уже есть в сборке (Tauri).
 base64 = "0.22"
-# Анонимная статистика в хаб. Тот же reqwest и rustls, что у плагина обновлений, — новых пакетов не добавляют.
-reqwest = { version = "0.13", default-features = false, features = ["json", "rustls-no-provider"] }
+# Запросы в хаб (`hub.rs`). Тот же reqwest и rustls, что у плагина обновлений, — новых пакетов не добавляют.
+reqwest = { version = "0.13", default-features = false, features = ["rustls-no-provider"] }
 rustls = { version = "0.23", default-features = false, features = ["ring"] }
 # Снимок экрана для скриншотов области (Windows, macOS, Linux X11/Wayland).
 xcap = "0.9"
