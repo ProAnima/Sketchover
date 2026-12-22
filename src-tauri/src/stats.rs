@@ -45,6 +45,13 @@ pub fn finish(app: &AppHandle) {
     }
 }
 
+/// Установщик обновления не запустился, и программа работает дальше: статистика тоже.
+pub fn resume(app: &AppHandle) {
+    if let Some((statistics, _)) = app.state::<Stats>().0.get() {
+        statistics.resume();
+    }
+}
+
 /// Фоновый поток почти всё время спит.
 pub fn start(app: &AppHandle) {
     if cfg!(debug_assertions) {

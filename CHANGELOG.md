@@ -17,6 +17,7 @@ A security release. The updater and the network libraries move to fixed versions
 - **Privacy** in Settings, About opens the studio's privacy page in the language of the app.
 - **Third-party licences** in Settings, About shows every library, font and icon set inside Sketchover with its full licence text. The list is gathered automatically each time the app is built.
 - **Legal information** in Settings, About opens the studio's legal page in the language of the app.
+- **The product website** in Settings, About opens in all eleven languages of the app.
 - **Build number** next to the version in About and in Copy details, so a support message names the exact build.
 - **Your data** in Settings, Privacy: save everything Sketchover keeps about you as one JSON file, or delete it from the computer.
 - **Support the project** in Settings, About: a way to offer help to the studio. Every feature stays free.

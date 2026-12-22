@@ -97,7 +97,10 @@ pub async fn install_update(app: AppHandle, pending: State<'_, Pending>) -> Resu
             },
         )
         .await
-        .map_err(text)?;
+        .map_err(|e| {
+            crate::stats::resume(&app);
+            text(e)
+        })?;
     app.restart()
 }
 
