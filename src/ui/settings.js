@@ -4,7 +4,8 @@
 import { LANGS, setLang, isRtl, t, translatePage } from '../i18n/index.js';
 import { api } from './api.js';
 import { initAbout, relabelAbout } from './about.js';
-import { showError } from './toast.js';
+import { showToast, showError } from './toast.js';
+import { PRODUCT_CONTACT } from './feedback.js';
 import { initUpdates, checkOnce, relabelUpdates } from './updates.js';
 import { actionFor } from './shortcuts.js';
 import { comboFromEvent } from '../core/keymap.js';
@@ -21,6 +22,7 @@ let onRelabel = () => {};
 function applyLanguage() {
   translatePage();
   panel.dir = isRtl() ? 'rtl' : 'ltr';
+  $('#delete-note').textContent = t('settings.delete.confirm', { email: PRODUCT_CONTACT });
   relabelAbout();
   relabelUpdates();
   onRelabel();
@@ -56,28 +58,46 @@ export function setStatistics(enabled) {
   api.setStatistics(enabled).catch(() => { info.statisticsEnabled = was; showStatistics(was); });
 }
 
-/* ---------- сброс ---------- */
-// Сначала вопрос — что вернётся и что останется (Settings бренда: сброс с подтверждением).
-function askReset(open) {
-  $('#reset-confirm').hidden = !open;
-  $('#reset-settings').hidden = open;
-  $('#reset-settings').setAttribute('aria-expanded', String(open));
+/* ---------- сброс и свои данные ---------- */
+// Сначала вопрос — что пропадёт и что останется (Settings бренда: сброс с подтверждением).
+// Возвращает закрытие вопроса.
+function confirmed(button, name, apply) {
+  const ask = (open) => {
+    $(`#${name}-confirm`).hidden = !open;
+    button.hidden = open;
+    button.setAttribute('aria-expanded', String(open));
+  };
+  // Фокус — на безопасной кнопке (Dialog бренда).
+  button.addEventListener('click', () => { ask(true); $(`#${name}-cancel`).focus(); });
+  $(`#${name}-cancel`).addEventListener('click', () => { ask(false); button.focus(); });
+  // Интерфейс перечитывает настройки заново.
+  $(`#${name}-apply`).addEventListener('click', () => {
+    apply().then(() => location.reload(), (e) => showError(String(e)));
+  });
+  return () => ask(false);
 }
 
-function initReset() {
-  // Фокус — на безопасной кнопке (Dialog бренда).
-  $('#reset-settings').addEventListener('click', () => { askReset(true); $('#reset-cancel').focus(); });
-  $('#reset-cancel').addEventListener('click', () => { askReset(false); $('#reset-settings').focus(); });
-  // Данные и ответы человека остаются (Settings::reset); интерфейс перечитывает настройки заново.
-  $('#reset-apply').addEventListener('click', () => {
-    api.resetSettings().then(() => location.reload(), (e) => showError(String(e)));
+let closeQuestions = [];
+
+function initData() {
+  closeQuestions = [
+    // Данные и ответы человека остаются (Settings::reset).
+    confirmed($('#reset-settings'), 'reset', api.resetSettings),
+    // Уходит всё своё (set-data), и то немногое, что помнит окно: памятка, исчезающие рисунки.
+    confirmed($('#delete-data'), 'delete', () => api.deleteData().then(() => localStorage.clear())),
+  ];
+  $('#export-data').addEventListener('click', () => {
+    api.exportData().then(
+      (name) => { if (name) showToast(t('file.saved', { name }), { tone: 'success' }); },
+      (e) => { console.error(e); showError(t('file.failed')); },
+    );
   });
 }
 
 /* ---------- панель ---------- */
 function setOpen(open) {
   panel.hidden = !open;
-  if (!open) askReset(false);
+  if (!open) for (const close of closeQuestions) close();
   // Памятка справа просвечивала бы сквозь настройки на небольших экранах.
   document.body.classList.toggle('settings-open', open);
   toggle.setAttribute('aria-expanded', String(open));
@@ -100,7 +120,7 @@ export function initSettings(appInfo, { relabel, tour }) {
   });
   showStatistics(info.statisticsEnabled);
   $('#statistics').addEventListener('change', (e) => setStatistics(e.target.checked));
-  initReset();
+  initData();
   $('#quit').addEventListener('click', () => api.quit());
   initAbout(info);
 

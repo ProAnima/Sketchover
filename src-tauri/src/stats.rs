@@ -11,6 +11,8 @@ use tauri::{AppHandle, Manager};
 use crate::hub::{hub, Http};
 use crate::settings::Store;
 
+const FILE: &str = "statistics.json";
+
 /// Пусто в отладочной сборке: иначе запуски разработчика попадали бы в статистику.
 #[derive(Default)]
 pub struct Stats(OnceLock<(Arc<Statistics>, Thread)>);
@@ -28,6 +30,12 @@ impl Stats {
             eprintln!("Очередь статистики не стёрта: {e}");
         }
     }
+}
+
+/// Что ждёт отправки — для выгрузки своих данных (`data.rs`).
+pub fn waiting(app: &AppHandle) -> Option<serde_json::Value> {
+    let file = app.path().app_config_dir().ok()?.join(FILE);
+    serde_json::from_slice(&std::fs::read(file).ok()?).ok()
 }
 
 /// Программа закрывается: сеанс записан в очередь и уйдёт при следующем запуске. Сеть не трогаем.
@@ -50,10 +58,7 @@ pub fn start(app: &AppHandle) {
         Ok(http) => Arc::new(http),
         Err(e) => return eprintln!("Статистика выключена: {e}"),
     };
-    let statistics = Arc::new(Statistics::open(
-        hub(&version),
-        &folder.join("statistics.json"),
-    ));
+    let statistics = Arc::new(Statistics::open(hub(&version), &folder.join(FILE)));
     let (worker_app, worker_statistics) = (app.clone(), statistics.clone());
     let worker = std::thread::spawn(move || loop {
         let (app, statistics, http) = (worker_app.clone(), worker_statistics.clone(), http.clone());
