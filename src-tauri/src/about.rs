@@ -9,9 +9,9 @@ use tauri_plugin_opener::OpenerExt;
 /// Языки страниц продуктов на сайте студии (бренд, `cross_promo.link.langs`); остальным — английская.
 const SITE_LANGS: [(&str, &str); 4] = [("en", "en"), ("ru", "ru"), ("es", "es"), ("zh-Hans", "zh")];
 const SITE: &str = "https://proanima.net/{lang}/products/sketchover/";
-/// Страница о конфиденциальности (`about-links`) есть на всех языках набора; папки сайта
-/// для `zh-Hans` и `pt-BR` — `zh` и `pt-br`.
-const PRIVACY_LANGS: [(&str, &str); 11] = [
+/// Страницы о конфиденциальности и правовой информации (`about-links`) есть на всех языках
+/// набора; папки сайта для `zh-Hans` и `pt-BR` — `zh` и `pt-br`.
+const STUDIO_LANGS: [(&str, &str); 11] = [
     ("ru", "ru"),
     ("en", "en"),
     ("de", "de"),
@@ -25,6 +25,8 @@ const PRIVACY_LANGS: [(&str, &str); 11] = [
     ("ar", "ar"),
 ];
 const PRIVACY: &str = "https://proanima.net/{lang}/privacy/";
+/// Правовая информация студии (`name.legal` бренда живёт на сайте): условия и реквизиты.
+const LEGAL: &str = "https://proanima.net/{lang}/terms/";
 const CHANGES: &str = "https://github.com/ProAnima/Sketchover/releases";
 /// Лицензии третьих сторон (`about-third`): список пишет `scripts/third-party.mjs` перед каждой
 /// сборкой (`beforeBuildCommand` и `beforeDevCommand` в `tauri.conf.json`), он входит в файлы окна.
@@ -39,11 +41,12 @@ fn localized(template: &str, langs: &[(&str, &str)], language: &str) -> String {
     template.replace("{lang}", lang)
 }
 
-/// Адрес ссылки по её виду (`site`, `privacy`, `changes`) на языке интерфейса.
+/// Адрес ссылки по её виду (`site`, `changes`, `legal`, `privacy`) на языке интерфейса.
 pub fn link(kind: &str, language: &str) -> Option<String> {
     match kind {
         "site" => Some(localized(SITE, &SITE_LANGS, language)),
-        "privacy" => Some(localized(PRIVACY, &PRIVACY_LANGS, language)),
+        "privacy" => Some(localized(PRIVACY, &STUDIO_LANGS, language)),
+        "legal" => Some(localized(LEGAL, &STUDIO_LANGS, language)),
         "changes" => Some(CHANGES.into()),
         _ => None,
     }
@@ -60,10 +63,15 @@ pub fn licences(app: &AppHandle) -> Result<String, String> {
     String::from_utf8(asset.bytes).map_err(|e| e.to_string())
 }
 
-/// Сведения для обращения (`about-details`): версия, канал, система, архитектура, язык.
-pub fn details(version: &str, channel: &str, language: &str) -> String {
+/// Сведения для обращения (`about-details`): версия, сборка, канал, система, архитектура, язык.
+pub fn details(version: &str, build: &str, channel: &str, language: &str) -> String {
+    let build = if build.is_empty() {
+        String::new()
+    } else {
+        format!(" ({build})")
+    };
     format!(
-        "Sketchover {version} ({channel})\n{} {}\n{language}",
+        "Sketchover {version}{build}, {channel}\n{} {}\n{language}",
         std::env::consts::OS,
         std::env::consts::ARCH
     )
@@ -108,6 +116,10 @@ mod tests {
             Some("https://proanima.net/zh/privacy/")
         );
         assert_eq!(
+            link("legal", "pt-BR").as_deref(),
+            Some("https://proanima.net/pt-br/terms/")
+        );
+        assert_eq!(
             link("privacy", "xx").as_deref(),
             Some("https://proanima.net/en/privacy/"),
             "неизвестный язык — английская страница"
@@ -120,19 +132,20 @@ mod tests {
     }
 
     #[test]
-    fn privacy_page_exists_in_every_interface_language() {
+    fn studio_pages_exist_in_every_interface_language() {
         for language in crate::settings::LANGS {
             assert!(
-                PRIVACY_LANGS.iter().any(|(code, _)| *code == language),
-                "нет страницы о конфиденциальности для {language}"
+                STUDIO_LANGS.iter().any(|(code, _)| *code == language),
+                "нет страниц о конфиденциальности и правовой информации для {language}"
             );
         }
     }
 
     #[test]
-    fn details_name_version_channel_and_language() {
-        let text = details("1.2.3", "stable", "ar");
-        assert!(text.starts_with("Sketchover 1.2.3 (stable)\n"));
+    fn details_name_version_build_channel_and_language() {
+        let text = details("1.2.3", "abc1234", "stable", "ar");
+        assert!(text.starts_with("Sketchover 1.2.3 (abc1234), stable\n"));
         assert!(text.ends_with("\nar"));
+        assert!(details("1.2.3", "", "beta", "ru").starts_with("Sketchover 1.2.3, beta\n"));
     }
 }

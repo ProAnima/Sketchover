@@ -1,38 +1,36 @@
-# Sketchover для Windows: манифест продукта для ProAnima Setup, общего установщика студии
-# (proanima-brand/setup на коммите из proanima-setup.json; все поля описаны в его README).
-# scripts/windows-setup.mjs вшивает этот файл в установщик и упаковывает в него sketchover.exe.
-# tests/installer.test.js сверяет его с программой (языки, имена, папки), а с
-# PROANIMA_SETUP_E2E=1 ставит, обновляет и удаляет его в песочнице Setup.
-#
-# Схема 2: бренду достаточно id. Имя, палитра, издатель и копирайт берутся из бренда
-# (inst-brand).
+# Sketchover for Windows: the product manifest of ProAnima Setup, the studio's shared installer
+# (proanima-brand/setup; its README describes every field). scripts/windows-setup.mjs bakes this
+# file into the installer and packs the app into it: one Sketchover-Setup-<version>.exe.
 
 schema = 2
+# The brand gives the name, the accent, the palette, the publisher and the copyright (inst-brand).
 id = "sketchover"
-# Только для текущего пользователя, без прав администратора, как ставил NSIS из Tauri до 0.6.1 включительно.
+# No service, no driver, no firewall rule: per user, no administrator rights (inst-scope).
 scope = "user"
+# The name Tauri's NSIS installer used too: an earlier copy is found and replaced in place.
 main_exe = "sketchover.exe"
-choose_dir = true
-# Языки интерфейса в его порядке (src/brand/pa-lang.js).
 languages = ["ru", "en", "de", "fr", "es", "pt-BR", "zh-Hans", "ja", "ko", "hi", "ar"]
 icon = "../icons/icon.ico"
 tile = "../icons/icon.png"
+# A folder and one switch: the narrow window in one column (inst-window).
+layout = "compact"
 
 [theme]
+# The app has the dark mode only.
 mode = "dark"
 
 [tagline]
-ru = "Рисуйте прямо поверх экрана на созвонах, демонстрациях и уроках"
-en = "Draw right on top of your screen on calls, in demos and lessons"
-de = "Zeichnen Sie direkt auf dem Bildschirm, in Calls, Demos und im Unterricht"
-fr = "Dessinez directement sur l’écran, en appel, en démo ou en cours"
-es = "Dibuja directamente sobre la pantalla en llamadas, demostraciones y clases"
-pt-BR = "Desenhe diretamente sobre a tela em chamadas, demonstrações e aulas"
-zh-Hans = "在通话、演示和授课时直接在屏幕上绘制"
-ja = "通話、デモ、授業で画面の上に直接描けます"
-ko = "통화, 데모, 수업에서 화면 위에 바로 그리세요"
-hi = "कॉल, डेमो और क्लास में सीधे स्क्रीन के ऊपर ड्रॉ करें"
-ar = "ارسم مباشرة فوق الشاشة في المكالمات والعروض والدروس"
+ru = "Рисуйте поверх экрана на созвонах, демонстрациях и уроках."
+en = "Draw on your screen during calls, demos and lessons."
+de = "Zeichnen Sie auf dem Bildschirm, in Calls, Demos und im Unterricht."
+fr = "Dessinez sur l’écran pendant les appels, les démos et les cours."
+es = "Dibuja sobre la pantalla en llamadas, demostraciones y clases."
+pt-BR = "Desenhe sobre a tela em chamadas, demonstrações e aulas."
+zh-Hans = "在通话、演示和授课时直接在屏幕上绘制。"
+ja = "通話、デモ、授業のときに画面の上に直接描けます。"
+ko = "통화, 데모, 수업 중에 화면 위에 바로 그리세요."
+hi = "कॉल, डेमो और क्लास के दौरान सीधे स्क्रीन पर ड्रॉ करें।"
+ar = "ارسم فوق الشاشة في المكالمات والعروض والدروس."
 
 [[point]]
 icon = "pencil"
@@ -40,110 +38,95 @@ icon = "pencil"
 ru = "Кисть, стрелки, фигуры и текст с Markdown поверх любых окон"
 en = "Brush, arrows, shapes and Markdown text over any window"
 de = "Pinsel, Pfeile, Formen und Markdown-Text über jedem Fenster"
-fr = "Pinceau, flèches, formes et texte Markdown par-dessus toutes les fenêtres"
+fr = "Pinceau, flèches, formes et texte Markdown sur n’importe quelle fenêtre"
 es = "Pincel, flechas, formas y texto Markdown sobre cualquier ventana"
 pt-BR = "Pincel, setas, formas e texto em Markdown sobre qualquer janela"
 zh-Hans = "画笔、箭头、形状和 Markdown 文本，覆盖在任何窗口之上"
 ja = "ブラシ、矢印、図形、Markdown テキストをどのウィンドウの上にも"
-ko = "브러시, 화살표, 도형, Markdown 텍스트를 어떤 창 위에든"
-hi = "ब्रश, तीर, आकृतियाँ और Markdown टेक्स्ट, किसी भी विंडो के ऊपर"
+ko = "어떤 창 위에서든 브러시, 화살표, 도형, Markdown 텍스트"
+hi = "किसी भी विंडो के ऊपर ब्रश, तीर, आकार और Markdown टेक्स्ट"
 ar = "فرشاة وأسهم وأشكال ونص Markdown فوق أي نافذة"
 
 [[point]]
 icon = "mouse-pointer-click"
 [point.text]
-ru = "Сквозные клики: окна под холстом работают, рисунок остаётся"
-en = "Click-through: the windows below keep working, the drawing stays"
-de = "Durchklicken: Die Fenster darunter bleiben bedienbar, die Zeichnung bleibt"
-fr = "Clics traversants : les fenêtres en dessous restent utilisables, le dessin reste"
-es = "Clics a través: las ventanas de abajo siguen funcionando y el dibujo se queda"
-pt-BR = "Cliques através: as janelas abaixo continuam funcionando e o desenho fica"
-zh-Hans = "点击穿透：下方窗口照常使用，绘图保留"
-ja = "クリック透過：下のウィンドウを操作でき、描いたものは残ります"
-ko = "클릭 통과: 아래 창은 그대로 쓰고 그림은 남습니다"
-hi = "क्लिक-थ्रू: नीचे की विंडो काम करती रहती हैं, ड्रॉइंग बनी रहती है"
-ar = "تمرير النقرات: تعمل النوافذ تحت اللوحة ويبقى الرسم"
+ru = "Зажатый Alt отдаёт мышь окнам под холстом"
+en = "Hold Alt to click the windows underneath"
+de = "Mit gehaltener Alt-Taste die Fenster darunter bedienen"
+fr = "Maintenez Alt pour cliquer dans les fenêtres dessous"
+es = "Mantén Alt para usar las ventanas de debajo"
+pt-BR = "Segure Alt para clicar nas janelas de baixo"
+zh-Hans = "按住 Alt 即可操作下方的窗口"
+ja = "Alt を押している間は下のウィンドウを操作できます"
+ko = "Alt를 누르고 있으면 아래 창을 다룰 수 있습니다"
+hi = "Alt दबाए रखकर नीचे की विंडो में क्लिक करें"
+ar = "اضغط مع الاستمرار على Alt لاستخدام النوافذ في الأسفل"
 
 [[point]]
-icon = "camera"
+icon = "scan"
 [point.text]
-ru = "Скриншот области, копия в чат созвона, сохранение в PNG"
-en = "Region screenshots, a copy for the call chat, PNG files"
-de = "Bildschirmfoto eines Bereichs, Kopie für den Call-Chat, Speichern als PNG"
-fr = "Capture d’une zone, copie pour le chat de l’appel, enregistrement en PNG"
-es = "Captura de una zona, copia para el chat de la llamada, guardado en PNG"
-pt-BR = "Captura de uma área, cópia para o chat da chamada, salvar em PNG"
-zh-Hans = "区域截图、复制到通话聊天、保存为 PNG"
-ja = "範囲のスクリーンショット、通話チャットへのコピー、PNG で保存"
-ko = "영역 스크린샷, 통화 채팅으로 복사, PNG로 저장"
-hi = "हिस्से का स्क्रीनशॉट, कॉल चैट के लिए कॉपी, PNG में सहेजें"
-ar = "لقطة لجزء من الشاشة ونسخ إلى دردشة المكالمة وحفظ بصيغة PNG"
+ru = "Снимки области экрана и лазерная указка"
+en = "Region screenshots and a laser pointer"
+de = "Bildschirmfotos von Bereichen und ein Laserpointer"
+fr = "Captures d’une zone de l’écran et pointeur laser"
+es = "Capturas de una zona de la pantalla y puntero láser"
+pt-BR = "Capturas de uma área da tela e ponteiro laser"
+zh-Hans = "屏幕区域截图和激光笔"
+ja = "画面の一部のスクリーンショットとレーザーポインター"
+ko = "화면 일부 스크린샷과 레이저 포인터"
+hi = "स्क्रीन के हिस्से के स्क्रीनशॉट और लेज़र पॉइंटर"
+ar = "لقطات لجزء من الشاشة ومؤشر ليزر"
 
 [[point]]
 icon = "keyboard"
 [point.text]
-ru = "Одна клавиша из любой программы, по умолчанию Alt+`"
-en = "One hotkey from any app, Alt+` by default"
-de = "Ein Tastenkürzel aus jedem Programm, standardmäßig Alt+`"
-fr = "Un raccourci depuis n’importe quelle application, Alt+` par défaut"
-es = "Un atajo desde cualquier aplicación, Alt+` por defecto"
-pt-BR = "Um atalho a partir de qualquer aplicativo, Alt+` por padrão"
-zh-Hans = "在任何程序中一个快捷键即可呼出，默认 Alt+`"
-ja = "どのアプリからでもショートカットひとつ、既定は Alt+`"
-ko = "어느 앱에서든 단축키 하나, 기본값은 Alt+`"
-hi = "किसी भी ऐप से एक हॉटकी, डिफ़ॉल्ट रूप से Alt+`"
-ar = "اختصار واحد من أي برنامج، افتراضيًا Alt+`\u200E"
+ru = "Ждёт в трее и открывается одной клавишей"
+en = "Waits in the tray and opens with one hotkey"
+de = "Wartet im Infobereich und öffnet sich mit einer Tastenkombination"
+fr = "Attend dans la zone de notification et s’ouvre d’un raccourci"
+es = "Espera en la bandeja y se abre con un atajo"
+pt-BR = "Fica na bandeja e abre com um atalho"
+zh-Hans = "在托盘中待命，一个快捷键即可打开"
+ja = "トレイで待機し、ショートカット一つで開きます"
+ko = "트레이에서 기다리다 단축키 하나로 열립니다"
+hi = "ट्रे में रहता है और एक हॉटकी से खुलता है"
+ar = "ينتظر في علبة النظام ويفتح باختصار واحد"
 
+# After a first install. An update keeps the settings, so the generic text is right there.
+# \u200E in Arabic: without the mark the backquote would be drawn on the wrong side of Alt.
 [finish]
-ru = "Откройте холст из любой программы клавишами Alt+`. Sketchover ждёт в трее."
-en = "Open the canvas from any app with Alt+`. Sketchover waits in the tray."
-de = "Öffnen Sie die Zeichenfläche aus jedem Programm mit Alt+`. Sketchover wartet im Infobereich."
-fr = "Ouvrez le canevas depuis n’importe quelle application avec Alt+`. Sketchover attend dans la zone de notification."
-es = "Abre el lienzo desde cualquier aplicación con Alt+`. Sketchover espera en la bandeja."
-pt-BR = "Abra a área de desenho de qualquer aplicativo com Alt+`. O Sketchover fica na bandeja."
-zh-Hans = "在任何程序中按 Alt+` 打开画布。Sketchover 在托盘中待命。"
-ja = "どのアプリからでも Alt+` でキャンバスを開けます。Sketchover はトレイで待機します。"
-ko = "어느 앱에서든 Alt+`로 캔버스를 열 수 있습니다. Sketchover는 트레이에서 기다립니다."
-hi = "किसी भी ऐप से Alt+` से कैनवास खोलें। Sketchover ट्रे में इंतज़ार करता है।"
-ar = "افتح اللوحة من أي برنامج بـ Alt+`\u200E. ينتظر Sketchover في علبة النظام."
+ru = "Sketchover ждёт в трее: Alt+` открывает холст из любой программы."
+en = "Sketchover waits in the tray: Alt+` opens the canvas from any app."
+de = "Sketchover wartet im Infobereich: Alt+` öffnet die Zeichenfläche aus jedem Programm."
+fr = "Sketchover attend dans la zone de notification : Alt+` ouvre le canevas depuis n’importe quelle application."
+es = "Sketchover espera en la bandeja: Alt+` abre el lienzo desde cualquier aplicación."
+pt-BR = "O Sketchover fica na bandeja: Alt+` abre a área de desenho em qualquer aplicativo."
+zh-Hans = "Sketchover 在托盘中待命：在任何程序中按 Alt+` 即可打开画布。"
+ja = "Sketchover はトレイで待機します。どのアプリからでも Alt+` でキャンバスを開けます。"
+ko = "Sketchover는 트레이에서 기다립니다. 어느 앱에서든 Alt+`로 캔버스를 엽니다."
+hi = "Sketchover ट्रे में रहता है: किसी भी ऐप से Alt+` कैनवास खोलता है।"
+ar = "ينتظر Sketchover في علبة النظام: يفتح Alt+`\u200E اللوحة من أي برنامج."
 
-# Тихое обновление (из программы) не возвращает ярлык, который человек удалил.
+# The window of the app is a WebView2. Windows 11 has it; on Windows 10 it may be missing, and
+# without it the app would install and never open (inst-prereq).
+[[prereq]]
+id = "webview2"
+
+# A silent update (the app's updater) must not bring back a shortcut the person removed.
 [[toggle]]
 id = "desktop"
 default = true
 silent = "keep"
 
-# До 0.6.1 включительно ставил NSIS из Tauri: для пользователя, под тем же ключом удаления,
-# в %LOCALAPPDATA%\Sketchover. Раз ключ тот же, такая копия для Setup своя прежняя, и установка
-# поверх неё — обновление в той же папке. [migrate] вместо этого запустил бы деинсталлятор
-# NSIS, а он без /UPDATE удаляет запись автозапуска, которую сделала программа
-# (HKCU\…\Run\Sketchover), и ярлыки.
-#
-# Копию без записи об удалении находим по папке, которую запомнил её установщик, под любым из
-# двух прежних имён издателя.
-[[detect.values]]
-root = "HKCU"
-key = 'Software\ProAnima Studio\Sketchover'
-name = ""
-
-[[detect.values]]
-root = "HKCU"
-key = 'Software\ProAnimaStudio\Sketchover'
-name = ""
-
-# Окно программы — WebView2: на Windows 10 без него установщик говорит об этом и ставит его с
-# сайта Microsoft, проверив подпись (inst-prereq). Тихий режим ничего не скачивает: код 4.
-[[prereq]]
-id = "webview2"
-
-# Холст при закрытии прячется, программа живёт в трее, поэтому закрытие окна её не завершит.
-# Обновление из программы запускает установщик, уже выйдя; запущенную вручную копию завершаем.
+# Closing the canvas only hides it (the app lives in the tray), so there is no window to ask:
+# the program is ended. Settings are written on every change, nothing is lost.
 [[stop]]
 type = "end_processes"
 names = ["sketchover.exe"]
-grace_ms = 500
+grace_ms = 2000
 timeout_ms = 15000
 
+# The same names Tauri's NSIS installer used: an update over it replaces its shortcuts.
 [[shortcut]]
 where = "startmenu"
 name = "Sketchover"
@@ -155,39 +138,59 @@ name = "Sketchover"
 target = '{dir}\sketchover.exe'
 toggle = "desktop"
 
-# Что NSIS оставил кроме записи об удалении: ключ с папкой и языком установщика под обоими
-# именами издателя (родительский ключ удаляется, только если в нём больше ничего нет).
-[[cleanup.registry]]
+# Copies from Tauri's NSIS installer (0.1.0 to 0.6.x) are found by their uninstall key, which
+# has the same name as ours, and by the folder NSIS kept under the publisher's name.
+[detect]
+[[detect.values]]
 root = "HKCU"
 key = 'Software\ProAnima Studio\Sketchover'
-tree = true
-
-[[cleanup.registry]]
-root = "HKCU"
-key = 'Software\ProAnima Studio'
-
-[[cleanup.registry]]
+name = ""
+[[detect.values]]
 root = "HKCU"
 key = 'Software\ProAnimaStudio\Sketchover'
-tree = true
+name = ""
 
-[[cleanup.registry]]
-root = "HKCU"
-key = 'Software\ProAnimaStudio'
+# What NSIS left besides its files: its own keys and the values of the uninstall entry that
+# ProAnima Setup does not write. Its uninstall.exe is replaced by ours.
+[cleanup]
+registry = [
+  { root = "HKCU", key = 'Software\ProAnima Studio\Sketchover', tree = true },
+  { root = "HKCU", key = 'Software\ProAnima Studio' },
+  { root = "HKCU", key = 'Software\ProAnimaStudio\Sketchover', tree = true },
+  { root = "HKCU", key = 'Software\ProAnimaStudio' },
+  { root = "HKCU", key = 'Software\Microsoft\Windows\CurrentVersion\Uninstall\Sketchover', name = "MainBinaryName" },
+  { root = "HKCU", key = 'Software\Microsoft\Windows\CurrentVersion\Uninstall\Sketchover', name = "URLInfoAbout" },
+  { root = "HKCU", key = 'Software\Microsoft\Windows\CurrentVersion\Uninstall\Sketchover', name = "URLUpdateInfo" },
+  { root = "HKCU", key = 'Software\Microsoft\Windows\CurrentVersion\Uninstall\Sketchover', name = "HelpLink" },
+]
 
 [uninstall]
-# Ключ NSIS: см. выше.
 key = "Sketchover"
 exe = "uninstall.exe"
-whole_dir = true
+# Only our files: NSIS let a person pick any folder for an earlier copy, and the update keeps
+# that folder. The folder itself goes when nothing else is left in it.
+files = ["sketchover.exe", "LICENSE.txt", "NOTICE.txt", "*.old"]
 
-# Запуск вместе с Windows — настройка самой программы (tauri-plugin-autostart); после удаления
-# программы её запись не остаётся.
+# "Start with the system" belongs to the app (its settings turn it on and off); the value it
+# wrote must not outlive the program.
 [[uninstall.registry]]
 root = "HKCU"
 key = 'Software\Microsoft\Windows\CurrentVersion\Run'
 name = "Sketchover"
 
-# Настройки и данные окна.
+# Settings and the window's data. Drawings saved as PNG files stay where the person saved them.
 [uninstall.data]
 dirs = ['{appdata}\studio.proanima.sketchover', '{localappdata}\studio.proanima.sketchover']
+
+[uninstall.data.hint]
+ru = "Сохранённые рисунки (файлы PNG) останутся там, куда вы их сохранили."
+en = "Drawings you saved as PNG files stay where you saved them."
+de = "Gespeicherte Zeichnungen (PNG-Dateien) bleiben, wo Sie sie gespeichert haben."
+fr = "Les dessins enregistrés en PNG restent là où vous les avez enregistrés."
+es = "Los dibujos guardados como PNG se quedan donde los guardaste."
+pt-BR = "Os desenhos salvos como PNG continuam onde você os salvou."
+zh-Hans = "已保存为 PNG 文件的绘图会保留在原来的位置。"
+ja = "PNG ファイルとして保存した描画は、保存した場所に残ります。"
+ko = "PNG 파일로 저장한 그림은 저장한 위치에 그대로 남습니다."
+hi = "PNG फ़ाइलों के रूप में सहेजी गई ड्रॉइंग वहीं रहेंगी जहाँ आपने उन्हें सहेजा था।"
+ar = "تبقى الرسومات المحفوظة كملفات PNG حيث حفظتها."

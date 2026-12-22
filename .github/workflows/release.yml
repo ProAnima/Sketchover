@@ -1,7 +1,8 @@
 # Тег версии (vX.Y.Z — его ставит `npm version`) → черновик релиза на GitHub с установщиками
-# для Windows, macOS и Linux, подписанными для автообновления, и latest.json для ProAnima Hub.
-# Windows — ProAnima Setup из бренда (scripts/windows-setup.mjs, нужен секрет
-# PROANIMA_BRAND_TOKEN), macOS и Linux — сборки Tauri.
+# для macOS и Linux, подписанными для автообновления, и latest.json для ProAnima Hub.
+# Установщик для Windows (ProAnima Setup, правило бренда inst-source) здесь не собирается: его
+# собирает владелец на своём компьютере и кладёт в этот же черновик —
+# `npm run setup:windows -- --upload` (scripts/windows-setup.mjs), после этого workflow.
 # Опубликовать черновик — решение человека: проверить его на странице релизов.
 name: Release
 
@@ -71,8 +72,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: Windows
-            os: windows-latest
           - name: macOS
             os: macos-latest
             # Один .dmg для Intel и Apple Silicon.
@@ -120,9 +119,7 @@ jobs:
 
       # Обновление ставится, только если файл подписан этим ключом (публичная половина —
       # в tauri.conf.json). Без секретов сборка падает, а не выпускает неподписанное.
-      # latest.json получает здесь записи macOS и Linux, запись Windows — в задаче updater.
       - name: Build and upload to the draft
-        if: runner.os != 'Windows'
         uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -133,68 +130,15 @@ jobs:
           args: ${{ matrix.args }} --config src-tauri/tauri.updater.conf.json
           includeUpdaterJson: true
 
-      - name: ProAnima Setup
-        if: runner.os == 'Windows'
-        uses: ./.github/actions/proanima-setup
-        with:
-          token: ${{ secrets.PROANIMA_BRAND_TOKEN }}
-
-      # Программа, упакованная в ProAnima Setup; установщик проходит установку, обновление копии
-      # от NSIS и удаление в песочнице Setup, затем подписывается для обновлений: обновлятор
-      # проверяет эту подпись, прежде чем его запустить.
-      - name: Build, check, sign and upload the Windows installer
-        if: runner.os == 'Windows'
-        shell: pwsh
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
-          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
-          PROANIMA_SETUP_E2E: "1"
-        run: |
-          if ([string]::IsNullOrWhiteSpace($env:TAURI_SIGNING_PRIVATE_KEY)) { throw 'Нет TAURI_SIGNING_PRIVATE_KEY: обновления ставят только подписанное.' }
-          node scripts/windows-setup.mjs --brand proanima-brand
-          if ($LASTEXITCODE) { throw 'Установщик не собрался' }
-          node --test tests/installer.test.js
-          if ($LASTEXITCODE) { throw 'Установщик не прошёл проверку в песочнице' }
-          $setup = @(Get-ChildItem src-tauri/target/release/bundle/setup -File -Filter 'Sketchover-Setup-*.exe')
-          if ($setup.Count -ne 1) { throw 'Ожидался ровно один установщик' }
-          # Версия в подписи: обновлятор сверяет её с той, что объявил latest.json.
-          npx tauri signer sign --app-version $env:TAG.TrimStart('v') $setup[0].FullName
-          if ($LASTEXITCODE) { throw 'Подпись для обновлений не удалась' }
-          gh release upload $env:TAG $setup[0].FullName "$($setup[0].FullName).sig" --clobber
-          if ($LASTEXITCODE) { throw 'Загрузка не удалась' }
-
-  # latest.json: записи macOS и Linux от tauri-action плюс установщик для Windows. Копии 0.6.1
-  # от NSIS ищут запись windows-x86_64-nsis, потом windows-x86_64 — обе приходят к установщику.
-  updater:
-    name: latest.json
-    needs: build
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ env.TAG }}
-
-      - name: The Windows installer in latest.json
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          set -euo pipefail
-          setup="Sketchover-Setup-${TAG#v}.exe"
-          mkdir -p updater
-          gh release download "$TAG" -D updater -p latest.json -p "$setup.sig"
-          node scripts/updater-json.mjs updater/latest.json "$setup" "updater/$setup.sig"
-          gh release upload "$TAG" updater/latest.json --clobber
-
-  # Перед публикацией: установщики из черновика ставятся и запускаются на всех трёх системах.
+  # Перед публикацией: установщики из черновика ставятся и запускаются на macOS и Linux.
+  # Windows проверяется тем же smoke.yml вручную, когда владелец положит установщик в черновик.
   smoke:
     name: Smoke
-    needs: updater
+    needs: build
     # Черновик видят только участники с правом записи.
     permissions:
       contents: write
     uses: ./.github/workflows/smoke.yml
     with:
       tag: ${{ inputs.tag || github.ref_name }}
+      windows: false

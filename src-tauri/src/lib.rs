@@ -10,6 +10,7 @@ mod hotkey;
 mod keys;
 mod overlay;
 mod settings;
+mod setup_choice;
 mod stats;
 mod tray;
 mod updates;
@@ -21,6 +22,9 @@ use tauri::{AppHandle, Manager, State, WebviewWindow};
 use tauri_plugin_autostart::{MacosLauncher, ManagerExt};
 
 use settings::{Store, LANGS};
+
+/// Номер сборки из `build.rs`.
+const BUILD: &str = env!("SKETCHOVER_BUILD");
 
 /// Аргумент автозапуска вместе с системой: тогда стартуем тихо в трее.
 /// Запуск вручную (меню «Пуск», ярлык, Launchpad) сразу открывает холст — иначе после
@@ -39,6 +43,8 @@ struct GlobalKey {
 #[serde(rename_all = "camelCase")]
 struct AppInfo {
     version: String,
+    /// Номер сборки — короткий хэш коммита (`about-version`); «» у сборки без git.
+    build: &'static str,
     /// Строка копирайта из `tauri.conf.json` (`name.copyright` бренда) — для «О программе».
     copyright: String,
     os: &'static str,
@@ -79,6 +85,7 @@ fn get_settings(app: AppHandle, store: State<Store>, hotkeys: State<hotkey::Hotk
     let (hotkey, hotkey_ok) = hotkeys.status(hotkey::Action::Show);
     AppInfo {
         version: app.package_info().version.to_string(),
+        build: BUILD,
         copyright: app.config().bundle.copyright.clone().unwrap_or_default(),
         os: std::env::consts::OS,
         language: s.language,
@@ -193,7 +200,7 @@ async fn send_feedback(
     feedback::send(form, &version, &language).await
 }
 
-/// Ссылка «О программе» по виду (`site`, `privacy`, `changes`) на языке интерфейса.
+/// Ссылка «О программе» по виду (`site`, `changes`, `legal`, `privacy`) на языке интерфейса.
 #[tauri::command]
 fn open_link(app: AppHandle, kind: String, language: String) -> Result<(), String> {
     if !LANGS.contains(&language.as_str()) {
@@ -209,14 +216,14 @@ fn about_licences(app: AppHandle) -> Result<String, String> {
     about::licences(&app)
 }
 
-/// «Скопировать сведения»: версия, канал, система и язык интерфейса — в буфер обмена.
+/// «Скопировать сведения»: версия, сборка, канал, система и язык интерфейса — в буфер обмена.
 #[tauri::command]
 fn copy_details(app: AppHandle, store: State<Store>, language: String) -> Result<(), String> {
     if !LANGS.contains(&language.as_str()) {
         return Err("invalid".into());
     }
     let version = app.package_info().version.to_string();
-    let text = about::details(&version, &store.get().updates_channel, &language);
+    let text = about::details(&version, BUILD, &store.get().updates_channel, &language);
     about::copy(&app, text)
 }
 
@@ -357,14 +364,7 @@ pub fn run() {
             app.set_activation_policy(tauri::ActivationPolicy::Accessory);
             let handle = app.handle();
             let store = Store::load(handle);
-            // Язык из окна установщика для Windows (ProAnima Setup) — рядом с программой.
-            if let Some(dir) = std::env::current_exe()
-                .ok()
-                .as_deref()
-                .and_then(std::path::Path::parent)
-            {
-                store.take_setup_choice(dir);
-            }
+            setup_choice::take_beside_exe(&store);
             let saved = store.get();
             let clicks = app.state::<overlay::ClickThrough>();
             clicks.set_hold(

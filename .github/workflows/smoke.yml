@@ -1,6 +1,8 @@
 # Проверка установщиков запуском на чистых машинах Windows, macOS и Linux: установить так же,
 # как пользователь, запустить, убедиться, что программа жива, дописала настройки и что холст
-# прозрачный (снимки экрана до и после — scripts/smoke-transparency.py).
+# прозрачный (снимки экрана до и после — scripts/smoke-transparency.py). На Windows новый
+# установщик (ProAnima Setup) встаёт поверх 0.6.0 из NSIS так, как его запускает апдейтер, а потом
+# удаляет программу.
 # Настройки кладём заранее с пройденным туром и отвеченным вопросом о статистике: на свежей
 # установке тур и окно вопроса (модальное, с затемнением) закрывают экран,
 # и замер прозрачности проверял бы затемнение, а не холст. Что программа сама их прочла и
@@ -14,11 +16,19 @@ on:
       tag:
         type: string
         required: true
+      # Установщик для Windows владелец кладёт в черновик сам, после release.yml.
+      windows:
+        type: boolean
+        default: true
   workflow_dispatch:
     inputs:
       tag:
         description: Тег релиза, например v0.1.0 (пусто — последний опубликованный)
         required: false
+      windows:
+        description: Проверять Windows (в черновике уже есть Sketchover-Setup-*.exe)
+        type: boolean
+        default: true
   pull_request:
     paths: [".github/workflows/smoke.yml", "scripts/smoke-*.py"]
 
@@ -42,9 +52,6 @@ jobs:
         include:
           - name: Windows
             os: windows-latest
-          - name: Windows (update)
-            os: windows-latest
-            update: true
           - name: macOS
             os: macos-latest
           # Самая старая поддерживаемая LTS (на ней проверяет каталог AppImage) и свежая.
@@ -68,16 +75,10 @@ jobs:
           echo "Проверяем $tag"
           mkdir -p smoke
 
-      # ---------- Windows: тихая установка ProAnima Setup в профиль пользователя ----------
-      # «Windows (update)» сначала ставит последний опубликованный релиз от NSIS (0.6.1 и раньше)
-      # с записью автозапуска, как её делает программа, и проверяет, что новый установщик
-      # обновил ту же копию: папка, автозапуск и настройки на месте, деинсталлятор свой.
-      # Теги до 0.6.1 включительно ставятся их собственным NSIS.
-      - name: Install and run (Windows)
-        if: runner.os == 'Windows'
+      # ---------- Windows: ProAnima Setup поверх 0.6.0 из NSIS, с ключами апдейтера, затем удаление ----------
+      - name: Install, update, run and remove (Windows)
+        if: runner.os == 'Windows' && inputs.windows != false
         shell: pwsh
-        env:
-          UPDATE: ${{ matrix.update }}
         run: |
           python -m pip install --quiet pillow
           Add-Type -AssemblyName System.Windows.Forms, System.Drawing
@@ -87,61 +88,61 @@ jobs:
             [System.Drawing.Graphics]::FromImage($bmp).CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
             $bmp.Save($path)
           }
-          function Asset($tag, $like) {
-            gh release view $tag --repo $env:REPO --json assets -q '.assets[].name' | Where-Object { $_ -like $like } | Select-Object -First 1
+          gh release download $env:TAG --repo $env:REPO -p "Sketchover-Setup-*.exe" -D dist
+          $setup = Get-ChildItem dist\Sketchover-Setup-*.exe -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $setup) {
+            # До 0.6.1 релизы выходили с NSIS: в PR проверять на Windows ещё нечего.
+            if ($env:GITHUB_EVENT_NAME -eq 'pull_request') { "В $env:TAG нет Sketchover-Setup-*.exe: Windows пропущен"; exit 0 }
+            throw "В $env:TAG нет Sketchover-Setup-*.exe: сначала npm run setup:windows -- --upload"
           }
-          $run = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
-          $setup = Asset $env:TAG 'Sketchover-Setup-*.exe'
-          $dir = "$env:LOCALAPPDATA\Programs\Sketchover"
-          if ($env:UPDATE -eq 'true') {
-            $previous = gh release view --repo $env:REPO --json tagName -q .tagName
-            $old = Asset $previous '*_x64-setup.exe'
-            if (-not $setup -or -not $old) { "Пропуск: в $env:TAG нет ProAnima Setup или в $previous нет NSIS"; exit 0 }
-            gh release download $previous --repo $env:REPO -p $old -D old
-            Start-Process "old\$old" -ArgumentList '/S' -Wait
-            $dir = "$env:LOCALAPPDATA\Sketchover"
-            if (-not (Test-Path "$dir\sketchover.exe")) { throw "$previous не установился" }
-            $autostart = "`"$dir\sketchover.exe`" --hidden"
-            Set-ItemProperty $run Sketchover $autostart
-            "Установлен $previous от NSIS: $dir"
-          }
+          $version = $setup.BaseName -replace '^Sketchover-Setup-', ''
+          & $setup.FullName --version
+          # Последняя версия с установщиком NSIS: у людей новая встаёт поверх неё.
+          gh release download v0.6.0 --repo $env:REPO -p "*_x64-setup.exe" -D old
+          $nsis = Get-ChildItem old\*_x64-setup.exe | Select-Object -First 1
+          (Start-Process $nsis.FullName -ArgumentList '/S' -PassThru).WaitForExit()
+          $dir = "$env:LOCALAPPDATA\Sketchover"
+          if (-not (Test-Path "$dir\sketchover.exe")) { throw 'Sketchover 0.6.0 (NSIS) не установился' }
           $config = "$env:APPDATA\studio.proanima.sketchover"
           New-Item -ItemType Directory -Force $config | Out-Null
           # Без BOM: иначе JSON не разберётся, и настройки сбросятся к значениям по умолчанию.
-          $prepared = '{"onboarded":true,"statistics.asked":true,"statistics.enabled":false}'
-          [IO.File]::WriteAllText("$config\settings.json", $prepared)
-          if ($setup) {
-            gh release download $env:TAG --repo $env:REPO -p $setup -D dist
-            $p = Start-Process "dist\$setup" -ArgumentList '/S' -Wait -PassThru
-            if ($p.ExitCode) { throw "Установщик завершился с кодом $($p.ExitCode)" }
-          } else {
-            $nsis = Asset $env:TAG '*_x64-setup.exe'
-            gh release download $env:TAG --repo $env:REPO -p $nsis -D dist
-            Start-Process "dist\$nsis" -ArgumentList '/S' -Wait
-            $dir = "$env:LOCALAPPDATA\Sketchover"
-          }
-          $exe = "$dir\sketchover.exe"
-          if (-not (Test-Path $exe)) { throw 'Программа не установилась' }
-          "Установлено: $exe"
-          if ($env:UPDATE -eq 'true') {
-            $entry = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Sketchover'
-            if ($entry.DisplayVersion -ne $env:TAG.TrimStart('v')) { throw "В «Приложениях» версия $($entry.DisplayVersion)" }
-            if ($entry.UninstallString -notlike '*uninstall.exe" --uninstall') { throw "Деинсталлятор не заменён: $($entry.UninstallString)" }
-            if ((Get-ItemProperty $run).Sketchover -ne $autostart) { throw 'Запись автозапуска потерялась' }
-            if (Test-Path "$env:LOCALAPPDATA\Programs\Sketchover") { throw 'Появилась вторая копия' }
-            if (Test-Path 'HKCU:\Software\ProAnima Studio\Sketchover') { throw 'Ключ NSIS остался' }
-            if ([IO.File]::ReadAllText("$config\settings.json") -ne $prepared) { throw 'Настройки изменились' }
-            'Обновление поверх NSIS: та же папка, автозапуск и настройки на месте'
-          }
+          [IO.File]::WriteAllText("$config\settings.json", '{"onboarded":true,"statistics.asked":true,"statistics.enabled":false}')
           Shot "smoke\windows-before.png"
-          $p = Start-Process $exe -PassThru
+          # Так установщик запускает апдейтер Tauri: тихо, а после — программу снова (/R).
+          # WaitForExit, а не -Wait: тот ждал бы и запущенную программу.
+          $p = Start-Process $setup.FullName -ArgumentList '/P', '/R', '/UPDATE', '/ARGS' -PassThru
+          $p.WaitForExit()
+          Copy-Item "$env:TEMP\sketchover-setup.log" smoke\ -ErrorAction SilentlyContinue
+          if ($p.ExitCode) { throw "Установщик вернул код $($p.ExitCode)" }
+          $uninstall = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall'
+          $entries = @(Get-ChildItem $uninstall | Where-Object { (Get-ItemProperty $_.PSPath).DisplayName -eq 'Sketchover' })
+          if ($entries.Count -ne 1) { throw "Записей Sketchover в списке программ: $($entries.Count)" }
+          $entry = Get-ItemProperty "$uninstall\Sketchover"
+          $entry | Format-List DisplayName, DisplayVersion, Publisher, InstallLocation, UninstallString
+          if ($entry.DisplayVersion -ne $version) { throw "В записи версия $($entry.DisplayVersion)" }
+          if ($entry.UninstallString -notmatch '--uninstall') { throw 'Запись удаления осталась от NSIS' }
+          if ($entry.InstallLocation -ne $dir) { throw "Программа переехала в $($entry.InstallLocation)" }
+          if ($entry.PSObject.Properties.Name -contains 'MainBinaryName') { throw 'В записи остались значения NSIS' }
+          if (Test-Path 'HKCU:\Software\ProAnima Studio\Sketchover') { throw 'Остался ключ NSIS' }
+          $exe = Get-Item "$dir\sketchover.exe"
+          "Установлено: $($exe.FullName) $($exe.VersionInfo.ProductVersion)"
           Start-Sleep $env:ALIVE_SECONDS
-          if ($p.HasExited) { throw "Программа завершилась с кодом $($p.ExitCode)" }
+          $app = Get-Process sketchover -ErrorAction SilentlyContinue
+          if (-not $app) { throw 'Программа не запустилась после обновления' }
           Shot "smoke\windows.png"
           if (-not (Select-String -Path "$config\settings.json" -Pattern 'installId' -Quiet)) { throw 'Программа не дописала настройки' }
-          Stop-Process -Id $p.Id
           python scripts\smoke-transparency.py smoke\windows-before.png smoke\windows.png --require
           if ($LASTEXITCODE) { throw 'Холст не прозрачный' }
+          # Удаление тем, что стоит в записи: программа, ярлыки и запись уходят, настройки остаются.
+          $u = Start-Process "$dir\uninstall.exe" -ArgumentList '--uninstall', '--silent' -PassThru
+          $u.WaitForExit()
+          if ($u.ExitCode) { throw "Удаление вернуло код $($u.ExitCode)" }
+          Start-Sleep 5
+          if (Test-Path "$dir\sketchover.exe") { throw 'Программа осталась после удаления' }
+          if (Test-Path "$uninstall\Sketchover") { throw 'Запись в списке программ осталась' }
+          if (Test-Path "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Sketchover.lnk") { throw 'Ярлык в меню «Пуск» остался' }
+          if ((Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run').PSObject.Properties.Name -contains 'Sketchover') { throw 'Автозапуск остался' }
+          if (-not (Test-Path "$config\settings.json")) { throw 'Удаление стёрло настройки' }
 
       # ---------- macOS: из DMG в «Программы» и запуск через open, как это делает человек ----------
       - name: Install and run (macOS)

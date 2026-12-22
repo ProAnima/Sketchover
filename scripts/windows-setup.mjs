@@ -1,153 +1,178 @@
-// Установщик для Windows: ProAnima Setup, общий установщик студии (правило бренда `inst-source`,
-// proanima-brand/setup), с вшитым Sketchover. Один файл
-// src-tauri/target/release/bundle/setup/Sketchover-Setup-<версия>.exe. Что он делает для
-// Sketchover, описано в src-tauri/installer/setup.toml.
+#!/usr/bin/env node
+// Установщик для Windows: один файл Sketchover-Setup-<версия>.exe из ProAnima Setup, общего
+// установщика студии (proanima-brand/setup, правило бренда inst-source). Что он делает для
+// Sketchover, записано в src-tauri/installer/setup.toml. Собирается только на компьютере
+// владельца, не в GitHub Actions.
 //
-//   node scripts/windows-setup.mjs [--brand <копия proanima-brand>] [--no-build]
+//   node scripts/windows-setup.mjs [--brand <proanima-brand>] [--skip-app] [--no-sign] [--upload]
 //
-// 1. программа (`tauri build --no-bundle`) в release; --no-build пропускает сборку, если
-//    sketchover.exe уже собран;
-// 2. ProAnima Setup из бренда на коммите из src-tauri/installer/proanima-setup.json, что бы ни
-//    лежало в рабочей копии: `git archive` его setup/ в src-tauri/target/setup;
-// 3. sketchover.exe, LICENSE и NOTICE упаковываются в него.
+//   1. Собирает программу: tauri build --no-bundle (--skip-app — взять собранную раньше).
+//   2. Достаёт setup/ бренда на закреплённом коммите SETUP_COMMIT (git archive, без правок в
+//      checkout бренда) и собирает его с манифестом, значком, версией и годом копирайта.
+//   3. Упаковывает программу, LICENSE и NOTICE: src-tauri/target/release/bundle/setup/.
+//   4. Подписывает файл для автообновления (minisign, .sig) и проверяет, что ключ тот, которому
+//      верят установленные копии (plugins.updater.pubkey). Ключ — TAURI_SIGNING_PRIVATE_KEY
+//      (текст или путь), иначе ~/.tauri/sketchover-updater.key; пароль —
+//      TAURI_SIGNING_PRIVATE_KEY_PASSWORD, иначе ~/.tauri/sketchover-updater.password.
+//      Пишет latest.json рядом: только windows-x86_64.
+//   5. --upload: кладёт установщик и подпись в черновик релиза v<версия> (его создаёт
+//      release.yml по тегу) и дописывает windows-x86_64 в latest.json черновика.
 //
-// Копия бренда — --brand, иначе PROANIMA_BRAND, иначе ./proanima-brand (туда её кладёт CI:
-// .github/actions/proanima-setup), иначе ../proanima-brand. Репозиторий бренда закрытый.
-// Подпись для обновлений (`tauri signer sign`) ставит release.yml, не этот скрипт.
-import { spawnSync } from 'node:child_process';
+// Checkout бренда: --brand, иначе PROANIMA_BRAND, иначе proanima-brand рядом с репозиторием.
+
+import { execFileSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { homedir, tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
+
+// ProAnima Brand 2.16.0: ProAnima Setup на 11 языках, три компоновки окна (layout), ключи
+// tauri-plugin-updater (с /R программа запускается снова и после неудачного обновления),
+// правила inst-*.
+// Сменить установщик — сначала изменение в setup/ бренда, затем новый коммит здесь.
+const SETUP_COMMIT = '3a1cc787b54e1412686b2c6b18663d5966a93a95';
+const REPO = 'ProAnima/Sketchover';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const target = join(root, 'src-tauri', 'target');
-const WORK = join(target, 'setup');
+const args = process.argv.slice(2);
+const has = (flag) => args.includes(flag);
+const option = (flag) => {
+  const at = args.indexOf(flag);
+  return at >= 0 ? args[at + 1] : undefined;
+};
+const known = ['--brand', '--skip-app', '--no-sign', '--upload'];
+for (const [i, a] of args.entries()) {
+  if (!known.includes(a) && args[i - 1] !== '--brand') throw new Error(`unknown argument ${a}\nusage: node scripts/windows-setup.mjs [--brand <path>] [--skip-app] [--no-sign] [--upload]`);
+}
+if (process.platform !== 'win32') throw new Error('the Windows installer is built on Windows');
+if (has('--upload') && has('--no-sign')) throw new Error('--upload needs the updater signature: drop --no-sign');
 
-/** Коммит бренда, из которого собирается установщик. */
-export const PIN = JSON.parse(readFileSync(join(root, 'src-tauri', 'installer', 'proanima-setup.json'), 'utf8'));
-export const MANIFEST = join(root, 'src-tauri', 'installer', 'setup.toml');
+const run = (program, argv, options = {}) => execFileSync(program, argv, { stdio: 'inherit', ...options });
+const output = (program, argv, options = {}) => execFileSync(program, argv, { encoding: 'utf8', ...options }).trim();
 
-/** Имя файла установщика (правило бренда `inst-file`). */
-export const setupName = (version) => `Sketchover-Setup-${version}.exe`;
+const { version } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
+const conf = JSON.parse(readFileSync(join(root, 'src-tauri', 'tauri.conf.json'), 'utf8'));
+// Год строки копирайта — тот же, что в «О программе» (bundle.copyright, name.copyright бренда).
+const year = /© (\d{4}) ProAnima Studio/.exec(conf.bundle.copyright ?? '')?.[1];
+if (!year) throw new Error('no "© <year> ProAnima Studio" in bundle.copyright of tauri.conf.json');
+const pubkey = conf.plugins?.updater?.pubkey?.trim();
+if (!pubkey) throw new Error('plugins.updater.pubkey in tauri.conf.json is empty: installed copies would refuse the update');
 
-export function version() {
-  return JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version;
+// Бренд — рядом с основной копией репозитория (и из git worktree тоже).
+const common = output('git', ['rev-parse', '--path-format=absolute', '--git-common-dir'], { cwd: root });
+const brand = resolve(option('--brand') ?? process.env.PROANIMA_BRAND ?? join(dirname(dirname(common)), 'proanima-brand'));
+try {
+  output('git', ['-C', brand, 'cat-file', '-e', `${SETUP_COMMIT}^{commit}`], { stdio: 'pipe' });
+} catch {
+  throw new Error(`${brand} has no commit ${SETUP_COMMIT}: check out ProAnima/proanima-brand there and run git fetch, or pass --brand <path>`);
 }
 
-/** Год копирайта — как в bundle.copyright программы. */
-export function year() {
-  const { copyright } = JSON.parse(readFileSync(join(root, 'src-tauri', 'tauri.conf.json'), 'utf8')).bundle;
-  const found = /© (\d{4}) ProAnima Studio/.exec(copyright ?? '');
-  if (!found) throw new Error(`в bundle.copyright из tauri.conf.json нет года: ${copyright}`);
-  return found[1];
+const work = join(root, 'src-tauri', 'target', 'proanima-setup');
+const tauriCli = join(root, 'node_modules', '@tauri-apps', 'cli', 'tauri.js');
+if (!existsSync(tauriCli)) throw new Error('no Tauri CLI: run npm ci first');
+
+// ----- 1. программа --------------------------------------------------------------------------
+if (!has('--skip-app')) {
+  console.log('Building Sketchover...');
+  run(process.execPath, [tauriCli, 'build', '--no-bundle'], { cwd: root });
+}
+const app = join(root, 'src-tauri', 'target', 'release', 'sketchover.exe');
+if (!existsSync(app)) throw new Error(`${app} is missing: build without --skip-app`);
+const stage = join(work, 'stage');
+rmSync(stage, { recursive: true, force: true });
+mkdirSync(stage, { recursive: true });
+for (const [from, to] of [[app, 'sketchover.exe'], [join(root, 'LICENSE'), 'LICENSE.txt'], [join(root, 'NOTICE'), 'NOTICE.txt']]) {
+  copyFileSync(from, join(stage, to));
 }
 
-function run(command, args, { env, capture = false } = {}) {
-  const result = spawnSync(command, args, {
-    cwd: root,
-    env: { ...process.env, ...env },
-    encoding: 'utf8',
-    stdio: capture ? 'pipe' : 'inherit',
-  });
-  return { ok: result.status === 0, status: result.status, stdout: result.stdout ?? '', stderr: result.stderr ?? String(result.error ?? '') };
-}
+// ----- 2. ProAnima Setup на закреплённом коммите ---------------------------------------------
+const source = join(work, 'source');
+rmSync(source, { recursive: true, force: true });
+mkdirSync(source, { recursive: true });
+run('git', ['-C', brand, 'archive', '--format=tar', '-o', join(source, 'setup.tar'), SETUP_COMMIT, 'setup']);
+// Имя архива без диска: tar из Git for Windows принял бы «D:» за адрес другого компьютера.
+run('tar', ['-xf', 'setup.tar'], { cwd: source });
+rmSync(join(source, 'setup.tar'));
+console.log(`Building ProAnima Setup (brand ${SETUP_COMMIT.slice(0, 8)}) for Sketchover ${version}...`);
+run('cargo', ['build', '--release', '--locked', '--manifest-path', join(source, 'setup', 'Cargo.toml'), '--target-dir', join(work, 'target')], {
+  env: {
+    ...process.env,
+    PROANIMA_SETUP_MANIFEST: join(root, 'src-tauri', 'installer', 'setup.toml'),
+    PROANIMA_SETUP_VERSION: version,
+    PROANIMA_SETUP_YEAR: year,
+  },
+});
 
-/** Копия бренда, из которой брать ProAnima Setup, или null. */
-export function findBrand(given) {
-  const candidates = given ? [given] : [process.env.PROANIMA_BRAND, join(root, 'proanima-brand'), join(root, '..', 'proanima-brand')];
-  for (const candidate of candidates.filter(Boolean).map((path) => resolve(path))) {
-    if (existsSync(join(candidate, '.git'))) return candidate;
+// ----- 3. упаковка ---------------------------------------------------------------------------
+const name = `Sketchover-Setup-${version}.exe`;
+const dist = join(root, 'src-tauri', 'target', 'release', 'bundle', 'setup');
+const setup = join(dist, name);
+rmSync(dist, { recursive: true, force: true });
+mkdirSync(dist, { recursive: true });
+// Упаковке права не нужны; RunAsInvoker — на случай манифеста с установкой для всех.
+run(join(work, 'target', 'release', 'proanima-setup.exe'), ['--pack', setup, stage], {
+  env: { ...process.env, __COMPAT_LAYER: 'RunAsInvoker' },
+});
+const said = output(setup, ['--version']);
+if (said !== `Sketchover ${version}`) throw new Error(`${name} --version says "${said}"`);
+console.log(`${setup} (${(statSync(setup).size / 1048576).toFixed(1)} MB)`);
+if (has('--no-sign')) process.exit(0);
+
+// ----- 4. подпись для автообновления ---------------------------------------------------------
+const keyFile = join(homedir(), '.tauri', 'sketchover-updater.key');
+const passwordFile = join(homedir(), '.tauri', 'sketchover-updater.password');
+const key = process.env.TAURI_SIGNING_PRIVATE_KEY || (existsSync(keyFile) ? readFileSync(keyFile, 'utf8').trim() : '');
+if (!key) throw new Error(`no updater key: set TAURI_SIGNING_PRIVATE_KEY or put the key in ${keyFile}`);
+const password = process.env.TAURI_SIGNING_PRIVATE_KEY_PASSWORD ?? (existsSync(passwordFile) ? readFileSync(passwordFile, 'utf8').trim() : '');
+// --app-version вписывает версию в подпись: апдейтер сверяет её с объявленной (защита от подмены
+// файла другой версией).
+run(process.execPath, [tauriCli, 'signer', 'sign', '--app-version', version, setup], {
+  cwd: root,
+  env: { ...process.env, TAURI_SIGNING_PRIVATE_KEY: key, TAURI_SIGNING_PRIVATE_KEY_PASSWORD: password },
+});
+const signature = readFileSync(`${setup}.sig`, 'utf8').trim();
+// Подпись и открытый ключ — base64 текста minisign; во второй строке после двух байт алгоритма
+// лежит 8-байтный номер ключа. Чужой ключ дал бы выпуск, который ни одна копия не примет.
+const keyId = (base64) => {
+  const text = Buffer.from(base64.trim(), 'base64').toString('utf8');
+  return Buffer.from(text.split(/\r?\n/)[1].trim(), 'base64').subarray(2, 10).toString('hex');
+};
+if (keyId(signature) !== keyId(pubkey)) {
+  rmSync(`${setup}.sig`);
+  throw new Error(`signed with key ${keyId(signature)}, but installed copies trust ${keyId(pubkey)} (plugins.updater.pubkey)`);
+}
+console.log(`Updater signature: key ${keyId(signature)} matches plugins.updater.pubkey`);
+
+const tag = `v${version}`;
+const url = `https://github.com/${REPO}/releases/download/${tag}/${name}`;
+const windows = { signature, url };
+// Заметки — раздел версии из CHANGELOG.md, как у черновика релиза.
+const changelog = readFileSync(join(root, 'CHANGELOG.md'), 'utf8');
+const section = changelog.split(/^## \[/m).find((part) => part.startsWith(`${version}]`));
+const notes = section ? section.slice(section.indexOf('\n') + 1).trim() : '';
+const latest = { version, notes, pub_date: new Date().toISOString(), platforms: { 'windows-x86_64': windows } };
+writeFileSync(join(dist, 'latest.json'), `${JSON.stringify(latest, null, 2)}\n`);
+console.log(`${join(dist, 'latest.json')}: windows-x86_64 only`);
+if (!has('--upload')) process.exit(0);
+
+// ----- 5. черновик релиза ---------------------------------------------------------------------
+const view = JSON.parse(output('gh', ['release', 'view', tag, '--repo', REPO, '--json', 'isDraft,assets']));
+if (!view.isDraft) throw new Error(`${tag} is already published: the installer goes into a draft only`);
+const merged = join(tmpdir(), `sketchover-latest-${process.pid}`);
+rmSync(merged, { recursive: true, force: true });
+mkdirSync(merged);
+let manifest = latest;
+if (view.assets.some((a) => a.name === 'latest.json')) {
+  run('gh', ['release', 'download', tag, '--repo', REPO, '--pattern', 'latest.json', '--dir', merged]);
+  manifest = JSON.parse(readFileSync(join(merged, 'latest.json'), 'utf8'));
+  if (manifest.version !== version) throw new Error(`latest.json of ${tag} is for ${manifest.version}`);
+  // Прежние записи NSIS и MSI больше не выпускаются.
+  for (const platform of Object.keys(manifest.platforms)) {
+    if (platform.startsWith('windows-')) delete manifest.platforms[platform];
   }
-  return null;
+  manifest.platforms['windows-x86_64'] = windows;
 }
-
-/**
- * setup/ закреплённого коммита, распакованный один раз в src-tauri/target/setup/brand-<коммит>:
- * каталог, в котором лежит setup/. Если коммита в копии нет, сначала забираем его.
- */
-export function setupSource(brand) {
-  const out = join(WORK, `brand-${PIN.commit.slice(0, 12)}`);
-  if (existsSync(join(out, '.complete'))) return out;
-  const has = () => run('git', ['-C', brand, 'cat-file', '-e', `${PIN.commit}^{commit}`], { capture: true }).ok;
-  if (!has()) {
-    run('git', ['-C', brand, 'fetch', '--quiet', 'origin', PIN.commit], { capture: true });
-    if (!has()) throw new Error(`в ${brand} нет коммита ${PIN.commit} (бренд ${PIN.brand}): обновите копию бренда или передайте --brand`);
-  }
-  rmSync(out, { recursive: true, force: true });
-  mkdirSync(out, { recursive: true });
-  const archive = join(WORK, `brand-${PIN.commit.slice(0, 12)}.tar`);
-  const archived = run('git', ['-C', brand, 'archive', '--format=tar', '-o', archive, PIN.commit, 'setup'], { capture: true });
-  if (!archived.ok) throw new Error(`git archive: ${archived.stderr}`);
-  // tar самой Windows: GNU tar из Git принял бы «C:» в пути за удалённый хост.
-  const tar = join(process.env.SystemRoot ?? 'C:\\Windows', 'System32', 'tar.exe');
-  const extracted = run(tar, ['-xf', archive, '-C', out], { capture: true });
-  rmSync(archive, { force: true });
-  if (!extracted.ok) throw new Error(`tar: ${extracted.stderr}`);
-  writeFileSync(join(out, '.complete'), `${PIN.commit}\n`);
-  return out;
-}
-
-/** ProAnima Setup с вшитыми манифестом, версией и годом: программа без файлов продукта. */
-export function buildSetup(source, { manifest = MANIFEST, version: v = version() } = {}) {
-  const dir = join(WORK, 'build');
-  const built = run('cargo', ['build', '--release', '--locked', '--manifest-path', join(source, 'setup', 'Cargo.toml'), '--target-dir', dir], {
-    env: { PROANIMA_SETUP_MANIFEST: manifest, PROANIMA_SETUP_VERSION: v, PROANIMA_SETUP_YEAR: year() },
-  });
-  if (!built.ok) throw new Error('ProAnima Setup не собрался');
-  return join(dir, 'release', 'proanima-setup.exe');
-}
-
-/** Все файлы из `stage`, дописанные к копии программы, — файл `out`. */
-export function pack(program, stage, out) {
-  mkdirSync(dirname(out), { recursive: true });
-  rmSync(out, { force: true });
-  // Упаковке права не нужны; переменная не даёт Windows всё равно их запросить.
-  const packed = run(program, ['--pack', out, stage], { capture: true, env: { __COMPAT_LAYER: 'RunAsInvoker' } });
-  if (!packed.ok || !existsSync(out)) throw new Error(`упаковка не удалась (код ${packed.status}): ${packed.stderr || packed.stdout}`);
-  return out;
-}
-
-/** Файлы, которые везёт установщик, под именами, с которыми они ставятся. */
-export function payload(release = join(target, 'release')) {
-  return [
-    [join(release, 'sketchover.exe'), 'sketchover.exe'],
-    [join(root, 'LICENSE'), 'LICENSE.txt'],
-    [join(root, 'NOTICE'), 'NOTICE.txt'],
-  ];
-}
-
-function fail(message) {
-  console.error(`✖ ${message}`);
-  process.exit(1);
-}
-
-function main() {
-  if (process.platform !== 'win32') fail('установщик для Windows собирается на Windows');
-  const args = process.argv.slice(2);
-  const flag = args.indexOf('--brand');
-  const brand = findBrand(flag >= 0 ? args[flag + 1] : undefined);
-  if (!brand) fail('ProAnima Setup нужен бренд: положите копию ProAnima/proanima-brand рядом с этим репозиторием или передайте --brand <путь>');
-
-  if (!args.includes('--no-build')) {
-    const tauri = join(root, 'node_modules', '@tauri-apps', 'cli', 'tauri.js');
-    if (!run(process.execPath, [tauri, 'build', '--no-bundle']).ok) fail('программа не собралась');
-  }
-
-  const stage = join(WORK, 'stage');
-  rmSync(stage, { recursive: true, force: true });
-  mkdirSync(stage, { recursive: true });
-  for (const [from, to] of payload()) {
-    if (!existsSync(from)) fail(`нет ${from}: сначала соберите программу (без --no-build)`);
-    copyFileSync(from, join(stage, to));
-  }
-
-  const out = join(target, 'release', 'bundle', 'setup', setupName(version()));
-  try {
-    pack(buildSetup(setupSource(brand)), stage, out);
-  } catch (error) {
-    fail(error.message);
-  }
-  console.log(`✔ ${out} (${(statSync(out).size / 1048576).toFixed(1)} МБ, ProAnima Setup из бренда ${PIN.brand})`);
-}
-
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) main();
+writeFileSync(join(merged, 'latest.json'), `${JSON.stringify(manifest, null, 2)}\n`);
+run('gh', ['release', 'upload', tag, setup, `${setup}.sig`, join(merged, 'latest.json'), '--repo', REPO, '--clobber']);
+rmSync(merged, { recursive: true, force: true });
+console.log(`${tag}: ${name}, its signature and latest.json (${Object.keys(manifest.platforms).join(', ')}) are in the draft`);

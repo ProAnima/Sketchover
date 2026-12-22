@@ -34,7 +34,7 @@ Sketchover puts a transparent canvas over every window. Press one hotkey on a Zo
 - **Save and keep editing**: `Ctrl+S` saves a PNG that opens anywhere and still contains the editable canvas — open it later with `Ctrl+O`.
 - **Keyboard first, layout independent**: `1`…`0` pick tools, `Alt+1…8` colors, `Shift+1…3` stroke width, `F1` shows a cheat sheet — and every canvas key can be changed in Settings.
 - **Always ready, never in the way**: starts with your system and waits in the tray; a global hotkey (`` Alt+` ``, configurable) opens it on the monitor under your cursor.
-- **Small and private**: a ~3 MB installer, no account; only an anonymous update check leaves your computer, plus anonymous usage statistics if you agree to them.
+- **Small and private**: a 9 MB download on Windows, no account; only an anonymous update check leaves your computer, plus anonymous usage statistics if you agree to them.
 - **11 languages**, the ProAnima set: Русский, English, Deutsch, Français, Español, Português (Brasil), 简体中文, 日本語, 한국어, हिन्दी, العربية. The system language by default, English when the system language is not in the set.
 - **Updates itself**, signed releases, from the stable channel or, if you choose it in Settings, the beta channel.
 
@@ -45,7 +45,7 @@ Get the installer for your system from the [latest release](https://github.com/P
 
 | System | File | Install |
 |---|---|---|
-| Windows 10/11 | `Sketchover-Setup-X.Y.Z.exe` | Run it and click Install. No admin rights needed. Installing over an earlier version updates it in place and keeps your settings. |
+| Windows 10/11 | `Sketchover-Setup-X.Y.Z.exe` | Run it and click Install. No admin rights needed. It installs for you alone, in all 11 languages; run it again to update, and remove Sketchover from Settings, Apps. |
 | macOS 11+ (Intel and Apple Silicon) | `Sketchover_X.Y.Z_universal.dmg` | Open it and drag Sketchover to Applications. |
 | Linux (Ubuntu 22.04+, Debian 12+, Fedora 36+) | `Sketchover_X.Y.Z_amd64.AppImage` | `chmod +x` it and run. |
 | Ubuntu, Debian, Mint | `Sketchover_X.Y.Z_amd64.deb` | Double-click, or `sudo apt install ./Sketchover_*.deb`. |
@@ -116,13 +116,15 @@ You need Node.js and Rust.
 ```bash
 npm install
 npm start          # run in development
-npm run build      # macOS or Linux installer for the current system
-node scripts/windows-setup.mjs   # Windows installer (ProAnima Setup; needs ProAnima Brand next to this folder)
+npm run build      # macOS and Linux installers for the current system
+npm run setup:windows -- --no-sign   # the Windows installer (ProAnima Setup)
 npm run check      # interface checks
 npm test           # core logic tests
 ```
 
-Releases: add a `## [X.Y.Z]` section to [CHANGELOG.md](CHANGELOG.md), then `npm version X.Y.Z && git push --follow-tags` — GitHub Actions builds, signs and smoke-tests the installers for all three systems in a draft release with those notes. Publish the draft, then promote the version to `stable` in ProAnima Hub.
+The Windows installer is ProAnima Setup, the shared installer of ProAnima Studio: `scripts/windows-setup.mjs` builds the app, builds the installer from the ProAnima Brand repository (private) at a pinned commit with [src-tauri/installer/setup.toml](src-tauri/installer/setup.toml), and packs them into one `Sketchover-Setup-X.Y.Z.exe`. It updates a copy installed by the earlier NSIS installer in place.
+
+Releases: add a `## [X.Y.Z]` section to [CHANGELOG.md](CHANGELOG.md), then `npm version X.Y.Z && git push --follow-tags`. GitHub Actions builds, signs and smoke-tests the macOS and Linux installers in a draft release with those notes. The Windows installer is built on the maintainer's computer: `npm run setup:windows -- --upload` adds it, its update signature and its `latest.json` entry to the same draft; then run the Smoke workflow for the tag. Publish the draft, then promote the version to `stable` in ProAnima Hub.
 
 Tauri 2 (Rust) for the system side, plain JavaScript modules for the canvas, no bundler. Project rules: [CLAUDE.md](CLAUDE.md), roadmap: [docs/ROADMAP.md](docs/ROADMAP.md).
 
