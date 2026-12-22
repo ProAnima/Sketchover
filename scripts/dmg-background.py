@@ -99,8 +99,8 @@ def main():
 
     # Карточки под значки (128 pt) и плашки под подписи.
     for x, y in (app, folder):
-        box(x - 84, y - 84, x + 84, y + 100, 14, fill=c["surface-2"], outline=c["surface-4"], width=SCALE)
-        box(x - 74, y + 68, x + 74, y + 92, 12, fill=c["dim"])
+        box(x - 84, y - 84, x + 84, y + 104, 14, fill=c["surface-2"], outline=c["surface-4"], width=SCALE)
+        box(x - 74, y + 72, x + 74, y + 96, 12, fill=c["dim"])
 
     # Стрелка акцента от программы к «Программам».
     y, left, right = app[1], app[0] + 108, folder[0] - 108
