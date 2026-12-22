@@ -41,7 +41,8 @@ function licenceTexts(folder) {
     .map((entry) => normalized(readFileSync(join(folder, entry.name), 'utf8')));
 }
 
-/** Крейты, до которых sketchover доходит обычными зависимостями на платформе этой машины. */
+/** Крейты, до которых sketchover доходит обычными зависимостями на платформе этой машины.
+ * Без `source` — папка этого репозитория (`client/`, ядро студии): не третья сторона. */
 function crates() {
   const target = execFileSync('rustc', ['--print', 'host-tuple'], { encoding: 'utf8' }).trim();
   execFileSync('cargo', ['fetch', '--locked', '--target', target], { cwd: crateDir, stdio: ['ignore', 'ignore', 'inherit'] });
@@ -58,7 +59,7 @@ function crates() {
       queue.push(dep.pkg);
     }
   }
-  return [...seen].filter((id) => !members.has(id)).map((id) => packages.get(id)).map((item) => ({
+  return [...seen].filter((id) => !members.has(id)).map((id) => packages.get(id)).filter((item) => item.source !== null).map((item) => ({
     name: item.name,
     version: item.version,
     licence: item.license ?? item.license_file ?? 'unknown',

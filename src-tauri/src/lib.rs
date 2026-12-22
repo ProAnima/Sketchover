@@ -7,6 +7,7 @@ mod capture;
 mod feedback;
 mod files;
 mod hotkey;
+mod hub;
 mod keys;
 mod overlay;
 mod settings;
@@ -192,12 +193,7 @@ async fn send_feedback(
         None => None,
     };
     let version = app.package_info().version.to_string();
-    let form = feedback::Form {
-        message,
-        email,
-        image,
-    };
-    feedback::send(form, &version, &language).await
+    feedback::send(message, email, image, language, &version).await
 }
 
 /// Ссылка «О программе» по виду (`site`, `changes`, `legal`, `privacy`) на языке интерфейса.
@@ -252,9 +248,7 @@ fn reset_settings(app: AppHandle, store: State<Store>, clicks: State<overlay::Cl
 #[tauri::command]
 fn set_statistics(store: State<Store>, stats: State<stats::Stats>, enabled: bool) {
     store.update(|s| s.set_statistics(enabled));
-    if enabled {
-        stats.wake();
-    }
+    stats.answered(enabled);
 }
 
 /// Переназначенные клавиши холста целиком; интерфейсу не доверяем — проверяем форму.
@@ -417,6 +411,11 @@ pub fn run() {
             files::save_png,
             files::open_png,
         ])
-        .run(tauri::generate_context!())
-        .expect("не удалось запустить Sketchover");
+        .build(tauri::generate_context!())
+        .expect("не удалось запустить Sketchover")
+        .run(|app, event| {
+            if let tauri::RunEvent::Exit = event {
+                stats::finish(app);
+            }
+        });
 }
