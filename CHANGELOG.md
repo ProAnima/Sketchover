@@ -2,6 +2,16 @@
 
 All notable changes to Sketchover. The release workflow takes the notes for each version from this file.
 
+## [Unreleased]
+
+### Added
+
+- **Linux:** Sketchover has a page in the software centre (GNOME Software, KDE Discover) with its description in eleven languages, and a sharp icon in every size.
+
+### Changed
+
+- **Linux:** the licence and the notice of the `.rpm` are in `/usr/share/licenses/sketchover/`, where Fedora and openSUSE look for them.
+
 ## [0.6.1]
 
 A security release. The updater and the network libraries move to fixed versions, About gains the studio's privacy and legal pages, the list of third-party licences and the build number, and Windows gets the installer every ProAnima app uses.

@@ -1,8 +1,7 @@
 [Desktop Entry]
-Categories={{categories}}
-{{#if comment}}
-Comment={{comment}}
-{{/if}}
+Type=Application
+Name=Sketchover
+Comment=Draw on your screen during calls, demos and lessons
 Comment[ru]=Рисуйте поверх экрана на созвонах, демонстрациях и уроках
 Comment[de]=Zeichnen Sie auf dem Bildschirm, in Calls, Demos und im Unterricht
 Comment[fr]=Dessinez sur l’écran pendant les appels, les démos et les cours
@@ -13,9 +12,8 @@ Comment[ja]=通話、デモ、授業のときに画面の上に直接描けま�
 Comment[ko]=통화, 데모, 수업 중에 화면 위에 바로 그리세요
 Comment[hi]=कॉल, डेमो और क्लास के दौरान सीधे स्क्रीन पर ड्रॉ करें
 Comment[ar]=ارسم فوق الشاشة في المكالمات والعروض والدروس
-Exec={{exec}}
-StartupWMClass={{exec}}
-Icon={{icon}}
-Name={{name}}
+Exec=sketchover
+Icon=sketchover
 Terminal=false
-Type=Application
+Categories=Utility;
+StartupWMClass=sketchover

@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="src-tauri/icons/128x128@2x.png" width="128" height="128" alt="Sketchover icon — draw on screen app">
+  <img src="src-tauri/icons/256x256.png" width="128" height="128" alt="Sketchover icon — draw on screen app">
 </p>
 
 <h1 align="center">Sketchover</h1>
@@ -118,11 +118,14 @@ npm install
 npm start          # run in development
 npm run build      # macOS and Linux installers for the current system
 npm run setup:windows -- --no-sign   # the Windows installer (ProAnima Setup)
+npm run packages:linux               # .deb, .rpm and AppImage from any system with Docker
 npm run check      # interface checks
 npm test           # core logic tests
 ```
 
 The Windows installer is ProAnima Setup, the shared installer of ProAnima Studio: `scripts/windows-setup.mjs` builds the app, builds the installer from the ProAnima Brand repository (private) at a pinned commit with [src-tauri/installer/setup.toml](src-tauri/installer/setup.toml), and packs them into one `Sketchover-Setup-X.Y.Z.exe`. It updates a copy installed by the earlier NSIS installer in place.
+
+The packaging code is the studio's shared core, [src-tauri/packaging](src-tauri/packaging/README.md), a copy from ProAnima Brand that is never edited here. What it needs to know about Sketchover is in [src-tauri/installer/packaging.json](src-tauri/installer/packaging.json). After a change there or in `setup.toml`, run `npm run installer:files`: it writes the Linux menu entry and AppStream metainfo, `Info.plist`, the icons and the background of the macOS disk image.
 
 Releases: add a `## [X.Y.Z]` section to [CHANGELOG.md](CHANGELOG.md), then `npm version X.Y.Z && git push --follow-tags`. GitHub Actions builds, signs and smoke-tests the macOS and Linux installers in a draft release with those notes. The Windows installer is built on the maintainer's computer: `npm run setup:windows -- --upload` adds it, its update signature and its `latest.json` entry to the same draft; then run the Smoke workflow for the tag. Publish the draft, then promote the version to `stable` in ProAnima Hub.
 

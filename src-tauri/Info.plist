@@ -1,10 +1,34 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<!-- Дополнения к Info.plist приложения (Tauri подмешивает этот файл при сборке). -->
+<!-- Written by packaging/files.mjs from packaging.json. Do not edit. -->
 <plist version="1.0">
 <dict>
-  <!-- Приложение строки меню: без иконки в Dock с самого запуска. ActivationPolicy::Accessory
-       в коде срабатывает позже и не всегда — проверка запуском на macOS показала иконку в Dock. -->
+  <key>CFBundleDevelopmentRegion</key>
+  <string>en</string>
+  <key>CFBundleLocalizations</key>
+  <array>
+    <string>ru</string>
+    <string>en</string>
+    <string>de</string>
+    <string>fr</string>
+    <string>es</string>
+    <string>pt-BR</string>
+    <string>zh-Hans</string>
+    <string>ja</string>
+    <string>ko</string>
+    <string>hi</string>
+    <string>ar</string>
+  </array>
+  <key>CFBundleName</key>
+  <string>Sketchover</string>
+  <key>CFBundleDisplayName</key>
+  <string>Sketchover</string>
+  <key>NSHumanReadableCopyright</key>
+  <string>© 2026 ProAnima Studio</string>
+  <key>LSApplicationCategoryType</key>
+  <string>public.app-category.productivity</string>
+  <key>NSHighResolutionCapable</key>
+  <true/>
   <key>LSUIElement</key>
   <true/>
 </dict>

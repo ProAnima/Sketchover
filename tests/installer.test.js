@@ -11,6 +11,7 @@ import { LANGUAGES as CODES } from '../src/brand/pa-lang.js';
 const read = (...path) => readFileSync(join(...path), 'utf8').replace(/\r\n/g, '\n');
 const conf = JSON.parse(read('src-tauri', 'tauri.conf.json'));
 const manifest = read('src-tauri', 'installer', 'setup.toml');
+const packaging = JSON.parse(read('src-tauri', 'installer', 'packaging.json'));
 
 /** Манифест как пары [заголовок, строки]: TOML ровно настолько, насколько нужно проверкам. */
 const sections = [['', []]];
@@ -34,7 +35,8 @@ test('Windows: манифест называет продукт, остальн�
   assert.equal(value(head, 'scope'), 'user', 'без прав администратора');
   assert.equal(value(head, 'main_exe'), `${/^name = "([^"]+)"/m.exec(read('src-tauri', 'Cargo.toml'))[1]}.exe`);
   assert.equal(value(section('prereq')[0], 'id'), 'webview2', 'без WebView2 окно программы не откроется');
-  assert.match(read('scripts', 'windows-setup.mjs'), /SETUP_COMMIT = '[0-9a-f]{40}'/, 'целый коммит бренда, не ветка');
+  assert.match(JSON.parse(read('src-tauri', 'installer', 'proanima-setup.json')).commit, /^[0-9a-f]{40}$/, 'целый коммит бренда, не ветка');
+  assert.equal(conf.bundle.copyright, `© ${packaging.year} ProAnima Studio`, 'год в packaging.json и в «О программе»');
 });
 
 test('Windows: окно установки говорит на всех языках интерфейса (inst-l10n)', () => {
@@ -61,20 +63,22 @@ test('Windows: копия от NSIS обновляется на месте, ав
 test('macOS: фон бренда на всё окно образа (inst-source)', () => {
   const { background, windowSize } = conf.bundle.macOS.dmg;
   const png = readFileSync(join('src-tauri', background));
-  assert.deepEqual({ width: png.readUInt32BE(16), height: png.readUInt32BE(20) }, windowSize, 'python scripts/dmg-background.py');
+  assert.deepEqual({ width: png.readUInt32BE(16), height: png.readUInt32BE(20) }, windowSize, 'npm run installer:files');
 });
 
-test('Linux: описание в меню на всех языках, копирайт и лицензия в пакетах (inst-brand)', () => {
-  const [tagline] = section('tagline');
-  const POSIX = { 'pt-BR': 'pt_BR', 'zh-Hans': 'zh_CN' };
-  for (const format of ['deb', 'rpm']) {
-    const { desktopTemplate, files } = conf.bundle.linux[format];
-    const desktop = read('src-tauri', desktopTemplate);
-    for (const code of CODES.filter((c) => c !== 'en')) {
-      const comment = value(tagline, code).replace(/[.。।]$/, '');
-      assert.ok(desktop.includes(`\nComment[${POSIX[code] ?? code}]=${comment}\n`), `${format}: ${code}`);
-    }
-    for (const file of ['../NOTICE', '../LICENSE']) assert.ok(Object.values(files).includes(file), `${format}: ${file}`);
+test('Linux: общие запись меню, метаданные, значки и лицензия в каждом пакете (inst-linux-files)', () => {
+  // Что в самих файлах, сверяет npm run check, что в готовых пакетах — packaging/linux/check.sh.
+  const { files, desktop_id, icon } = packaging.linux;
+  const inConfig = (path) => join('installer', path).replaceAll('\\', '/');
+  assert.equal(desktop_id, `${conf.productName}.desktop`, 'так называет запись меню сам Tauri');
+  assert.equal(icon, value(section('')[0], 'main_exe').replace('.exe', ''), 'так называет значки сам Tauri');
+  for (const format of ['deb', 'rpm', 'appimage']) {
+    const { desktopTemplate, files: added } = conf.bundle.linux[format];
+    if (format !== 'appimage') assert.equal(desktopTemplate, inConfig(files.desktop));
+    assert.equal(added[`/usr/share/metainfo/${conf.identifier}.metainfo.xml`], inConfig(files.metainfo), format);
   }
-  assert.ok(conf.bundle.icon.includes('icons/icon.png'), 'значок 512 px');
+  assert.equal(conf.bundle.linux.deb.files['/usr/share/doc/sketchover/copyright'], '../NOTICE');
+  for (const file of ['LICENSE', 'NOTICE']) assert.equal(conf.bundle.linux.rpm.files[`/usr/share/licenses/sketchover/${file}`], `../${file}`);
+  for (const size of [16, 24, 32, 48, 64, 128, 256, 512]) assert.ok(conf.bundle.icon.includes(`icons/${size}x${size}.png`), `значок ${size} px`);
+  assert.equal(conf.bundle.icon[0], 'icons/32x32.png', 'первый PNG — значок окна');
 });

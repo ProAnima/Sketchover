@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>studio.proanima.sketchover</id>
+  <name>Sketchover</name>
+  <summary>Draw on your screen during calls, demos and lessons</summary>
+  <summary xml:lang="ru">Рисуйте поверх экрана на созвонах, демонстрациях и уроках</summary>
+  <summary xml:lang="de">Zeichnen Sie auf dem Bildschirm, in Calls, Demos und im Unterricht</summary>
+  <summary xml:lang="fr">Dessinez sur l’écran pendant les appels, les démos et les cours</summary>
+  <summary xml:lang="es">Dibuja sobre la pantalla en llamadas, demostraciones y clases</summary>
+  <summary xml:lang="pt_BR">Desenhe sobre a tela em chamadas, demonstrações e aulas</summary>
+  <summary xml:lang="zh_CN">在通话、演示和授课时直接在屏幕上绘制</summary>
+  <summary xml:lang="ja">通話、デモ、授業のときに画面の上に直接描けます</summary>
+  <summary xml:lang="ko">통화, 데모, 수업 중에 화면 위에 바로 그리세요</summary>
+  <summary xml:lang="hi">कॉल, डेमो और क्लास के दौरान सीधे स्क्रीन पर ड्रॉ करें</summary>
+  <summary xml:lang="ar">ارسم فوق الشاشة في المكالمات والعروض والدروس</summary>
+  <developer id="net.proanima">
+    <name>ProAnima Studio</name>
+  </developer>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>Apache-2.0</project_license>
+  <description>
+    <p>Draw on your screen during calls, demos and lessons.</p>
+    <p xml:lang="ru">Рисуйте поверх экрана на созвонах, демонстрациях и уроках.</p>
+    <p xml:lang="de">Zeichnen Sie auf dem Bildschirm, in Calls, Demos und im Unterricht.</p>
+    <p xml:lang="fr">Dessinez sur l’écran pendant les appels, les démos et les cours.</p>
+    <p xml:lang="es">Dibuja sobre la pantalla en llamadas, demostraciones y clases.</p>
+    <p xml:lang="pt_BR">Desenhe sobre a tela em chamadas, demonstrações e aulas.</p>
+    <p xml:lang="zh_CN">在通话、演示和授课时直接在屏幕上绘制。</p>
+    <p xml:lang="ja">通話、デモ、授業のときに画面の上に直接描けます。</p>
+    <p xml:lang="ko">통화, 데모, 수업 중에 화면 위에 바로 그리세요.</p>
+    <p xml:lang="hi">कॉल, डेमो और क्लास के दौरान सीधे स्क्रीन पर ड्रॉ करें।</p>
+    <p xml:lang="ar">ارسم فوق الشاشة في المكالمات والعروض والدروس.</p>
+    <ul>
+      <li>Brush, arrows, shapes and Markdown text over any window</li>
+      <li xml:lang="ru">Кисть, стрелки, фигуры и текст с Markdown поверх любых окон</li>
+      <li xml:lang="de">Pinsel, Pfeile, Formen und Markdown-Text über jedem Fenster</li>
+      <li xml:lang="fr">Pinceau, flèches, formes et texte Markdown sur n’importe quelle fenêtre</li>
+      <li xml:lang="es">Pincel, flechas, formas y texto Markdown sobre cualquier ventana</li>
+      <li xml:lang="pt_BR">Pincel, setas, formas e texto em Markdown sobre qualquer janela</li>
+      <li xml:lang="zh_CN">画笔、箭头、形状和 Markdown 文本，覆盖在任何窗口之上</li>
+      <li xml:lang="ja">ブラシ、矢印、図形、Markdown テキストをどのウィンドウの上にも</li>
+      <li xml:lang="ko">어떤 창 위에서든 브러시, 화살표, 도형, Markdown 텍스트</li>
+      <li xml:lang="hi">किसी भी विंडो के ऊपर ब्रश, तीर, आकार और Markdown टेक्स्ट</li>
+      <li xml:lang="ar">فرشاة وأسهم وأشكال ونص Markdown فوق أي نافذة</li>
+      <li>Hold Alt to click the windows underneath</li>
+      <li xml:lang="ru">Зажатый Alt отдаёт мышь окнам под холстом</li>
+      <li xml:lang="de">Mit gehaltener Alt-Taste die Fenster darunter bedienen</li>
+      <li xml:lang="fr">Maintenez Alt pour cliquer dans les fenêtres dessous</li>
+      <li xml:lang="es">Mantén Alt para usar las ventanas de debajo</li>
+      <li xml:lang="pt_BR">Segure Alt para clicar nas janelas de baixo</li>
+      <li xml:lang="zh_CN">按住 Alt 即可操作下方的窗口</li>
+      <li xml:lang="ja">Alt を押している間は下のウィンドウを操作できます</li>
+      <li xml:lang="ko">Alt를 누르고 있으면 아래 창을 다룰 수 있습니다</li>
+      <li xml:lang="hi">Alt दबाए रखकर नीचे की विंडो में क्लिक करें</li>
+      <li xml:lang="ar">اضغط مع الاستمرار على Alt لاستخدام النوافذ في الأسفل</li>
+      <li>Region screenshots and a laser pointer</li>
+      <li xml:lang="ru">Снимки области экрана и лазерная указка</li>
+      <li xml:lang="de">Bildschirmfotos von Bereichen und ein Laserpointer</li>
+      <li xml:lang="fr">Captures d’une zone de l’écran et pointeur laser</li>
+      <li xml:lang="es">Capturas de una zona de la pantalla y puntero láser</li>
+      <li xml:lang="pt_BR">Capturas de uma área da tela e ponteiro laser</li>
+      <li xml:lang="zh_CN">屏幕区域截图和激光笔</li>
+      <li xml:lang="ja">画面の一部のスクリーンショットとレーザーポインター</li>
+      <li xml:lang="ko">화면 일부 스크린샷과 레이저 포인터</li>
+      <li xml:lang="hi">स्क्रीन के हिस्से के स्क्रीनशॉट और लेज़र पॉइंटर</li>
+      <li xml:lang="ar">لقطات لجزء من الشاشة ومؤشر ليزر</li>
+      <li>Waits in the tray and opens with one hotkey</li>
+      <li xml:lang="ru">Ждёт в трее и открывается одной клавишей</li>
+      <li xml:lang="de">Wartet im Infobereich und öffnet sich mit einer Tastenkombination</li>
+      <li xml:lang="fr">Attend dans la zone de notification et s’ouvre d’un raccourci</li>
+      <li xml:lang="es">Espera en la bandeja y se abre con un atajo</li>
+      <li xml:lang="pt_BR">Fica na bandeja e abre com um atalho</li>
+      <li xml:lang="zh_CN">在托盘中待命，一个快捷键即可打开</li>
+      <li xml:lang="ja">トレイで待機し、ショートカット一つで開きます</li>
+      <li xml:lang="ko">트레이에서 기다리다 단축키 하나로 열립니다</li>
+      <li xml:lang="hi">ट्रे में रहता है और एक हॉटकी से खुलता है</li>
+      <li xml:lang="ar">ينتظر في علبة النظام ويفتح باختصار واحد</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">Sketchover.desktop</launchable>
+  <url type="homepage">https://github.com/ProAnima/Sketchover</url>
+  <url type="bugtracker">https://github.com/ProAnima/Sketchover/issues</url>
+  <categories>
+    <category>Utility</category>
+  </categories>
+  <provides>
+    <binary>sketchover</binary>
+  </provides>
+  <content_rating type="oars-1.1"/>
+</component>
