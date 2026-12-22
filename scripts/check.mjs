@@ -2,7 +2,8 @@
 // синтаксис каждого модуля, что каждый импорт ссылается на существующий экспорт,
 // что все словари локализации содержат одни и те же ключи, по словарю на каждый язык набора бренда
 // и ни одной общей строки бренда (они берутся из src/brand/l10n как есть),
-// что общее ядро src-tauri/client не правили.
+// что общие ядра src-tauri/client и src-tauri/packaging не правили,
+// что файлы установщиков macOS и Linux соответствуют манифесту.
 import { execFileSync } from 'node:child_process';
 import { copyFileSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -94,10 +95,18 @@ for (const lang of dicts) {
   if (extra.length) errors.push(`i18n/${lang}: лишние ключи ${extra.join(', ')}`);
 }
 
-// 4. Общее ядро студии — копия из ProAnima Brand без правок.
-const { differences } = await import(pathToFileURL(join('src-tauri', 'client', 'check.mjs')).href);
-const edited = differences(join('src-tauri', 'client'));
-if (edited.length) errors.push(`src-tauri/client: отличается от ProAnima Brand: ${edited.join(', ')}`);
+// 4. Общие ядра студии — копии из ProAnima Brand без правок.
+for (const core of ['client', 'packaging']) {
+  const { differences } = await import(pathToFileURL(join('src-tauri', core, 'check.mjs')).href);
+  const edited = differences(join('src-tauri', core));
+  if (edited.length) errors.push(`src-tauri/${core}: отличается от ProAnima Brand: ${edited.join(', ')}`);
+}
+
+// 5. Запись меню, метаданные AppStream, Info.plist, фон образа и значки — из packaging.json и setup.toml.
+const { staleFiles } = await import(pathToFileURL(join('src-tauri', 'packaging', 'files.mjs')).href);
+const { readProduct } = await import(pathToFileURL(join('src-tauri', 'packaging', 'lib.mjs')).href);
+const stale = staleFiles(readProduct(join('src-tauri', 'installer', 'packaging.json')));
+if (stale.length) errors.push(`устарели, нужен npm run installer:files: ${stale.join(', ')}`);
 
 console.log(`Модулей: ${files.length}, импортов: ${imports}, ключей локализации: ${reference.size}`);
 if (errors.length) {

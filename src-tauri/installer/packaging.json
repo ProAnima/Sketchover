@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "id": "sketchover",
+  "pin": "proanima-setup.json",
+  "setup": "setup.toml",
+  "version": "../../package.json",
+  "year": 2026,
+  "repository": "https://github.com/ProAnima/Sketchover",
+  "licence": {
+    "id": "Apache-2.0",
+    "files": { "LICENSE": "../../LICENSE", "NOTICE": "../../NOTICE" }
+  },
+  "update_key": {
+    "public": "../tauri.conf.json#plugins.updater.pubkey",
+    "secret": "~/.tauri/sketchover-updater.key",
+    "password": "~/.tauri/sketchover-updater.password"
+  },
+  "windows": {
+    "files": {
+      "sketchover.exe": "../target/release/sketchover.exe",
+      "LICENSE.txt": "../../LICENSE",
+      "NOTICE.txt": "../../NOTICE"
+    },
+    "work": "../target/proanima-setup",
+    "out": "../target/release/bundle/setup"
+  },
+  "linux": {
+    "package": "sketchover",
+    "desktop_id": "Sketchover.desktop",
+    "icon": "sketchover",
+    "categories": ["Utility"],
+    "files": {
+      "desktop": "linux/sketchover.desktop",
+      "metainfo": "linux/studio.proanima.sketchover.metainfo.xml",
+      "icons": "../icons"
+    },
+    "builder": {
+      "target": "tauri",
+      "rust": "1.100.1",
+      "ppa": ["ppa:pipewire-debian/pipewire-upstream"],
+      "packages": ["libclang-dev", "libxcb1-dev", "libxrandr-dev", "libdbus-1-dev", "libpipewire-0.3-dev", "libwayland-dev", "libegl-dev", "libgbm-dev"]
+    },
+    "out": "../target/release/bundle/linux"
+  },
+  "macos": {
+    "category": "public.app-category.productivity",
+    "files": { "info": "../Info.plist", "background": "dmg-background.png" },
+    "plist": { "LSUIElement": true }
+  }
+}

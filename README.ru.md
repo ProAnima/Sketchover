@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="src-tauri/icons/128x128@2x.png" width="128" height="128" alt="Значок Sketchover">
+  <img src="src-tauri/icons/256x256.png" width="128" height="128" alt="Значок Sketchover">
 </p>
 
 <h1 align="center">Sketchover</h1>
@@ -51,6 +51,8 @@ npm start
 ```
 
 `npm run build` — установщики macOS и Linux на своей системе. Установщик для Windows — ProAnima Setup, общий установщик студии: `npm run setup:windows -- --no-sign` (`scripts/windows-setup.mjs`) собирает программу, берёт `setup/` из репозитория ProAnima Brand (закрытый, рядом с этим репозиторием) на закреплённом коммите, собирает его с манифестом [src-tauri/installer/setup.toml](src-tauri/installer/setup.toml) и упаковывает всё в один `src-tauri/target/release/bundle/setup/Sketchover-Setup-X.Y.Z.exe`. Копию, поставленную прежним установщиком NSIS (до 0.6.0), он обновляет на месте: та же папка, одна запись в списке программ.
+
+Пакеты Linux собираются и на Windows, нужен только Docker: `npm run packages:linux`. Сборку, упаковку, подпись и проверку готовых пакетов ведёт общее ядро студии [src-tauri/packaging](src-tauri/packaging/README.md), копия из ProAnima Brand, которую здесь не правят; о Sketchover оно узнаёт из [src-tauri/installer/packaging.json](src-tauri/installer/packaging.json). После правки этого файла или `setup.toml` — `npm run installer:files`: он пишет запись меню и метаданные AppStream для Linux, `Info.plist`, значки и фон образа macOS.
 
 ## Управление
 

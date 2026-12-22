@@ -27,6 +27,8 @@
     "start": "tauri dev",
     "build": "tauri build",
     "setup:windows": "node scripts/windows-setup.mjs",
+    "packages:linux": "node src-tauri/packaging/linux.mjs src-tauri/installer/packaging.json",
+    "installer:files": "node src-tauri/packaging/files.mjs src-tauri/installer/packaging.json",
     "check": "node scripts/check.mjs",
     "test": "node --test tests/*.test.js",
     "version": "node scripts/sync-version.mjs && git add src-tauri/Cargo.toml src-tauri/Cargo.lock",

@@ -1,0 +1,21 @@
+{
+  "note": "A copy of packaging/ of ProAnima Brand. Do not edit: check.mjs compares it with these hashes",
+  "brand": "2.18.0",
+  "files": {
+    "catalogue.json": "c6f17d53eaba07635957ba6d166f2e18be21ab3aae254b087957da470fe5003c",
+    "check.mjs": "89458273e91bce9e433028831be04524edcdfe2c99d49e95943528b4504bb5e5",
+    "files.mjs": "dfeb2774a43a357c3c07cbebf9c63e3bd63dd15f94b3f9a48108303de2d5d13c",
+    "lib.mjs": "513f06cd84c364802be36e3d08cac49136d824d0b248b1125a2ea7fa84b05f97",
+    "linux/check.sh": "7653a9bc392eec6361bce81f112d652049398fb3dac418789f04d1808a0ee022",
+    "linux/Dockerfile": "96528b993c5457fb661270cdd435dcbd233907591e837a4d4efce1e8ef36b3a3",
+    "linux.mjs": "cbbb66df330a6081bc91872b33eed598d5b31707dd60ce1528006ecbb5e804a8",
+    "macos/dmg_background.py": "65167b276f46dc47509875f1d0d91b7bc4805d8a3df9dfbb2dd2d6a736d24a2a",
+    "macos/proanima-apple-sign.yml": "08de032c0cd3010326ec96c3621720abbe85241a01288ee9f1c18838b5fc0407",
+    "macos/requirements.txt": "40b49a69163301c0c35ecc249832ee794bc2df322132eca8acc841bee6ab3c72",
+    "macos/sign.sh": "c1c3fbd900c8e2f97642a16526d7fd5bdce447b196cb615f2c665a53efe1568f",
+    "macos.mjs": "851bb4941274781df2cd2c8e3318b72b41fcf8c3e1e48004aa8aa8aec6547ace",
+    "minisign.mjs": "bb6ff304decc3867b1e5130716d75a70864eae4a129fdbdfc72f477c7609543b",
+    "README.md": "e3c857d8f6c16cd1b46a655303d0325d95a4f337a4d4bf14fcdd9509ea9c00ae",
+    "windows.mjs": "f47a69261c2dbd7232d01952b93929ecf1790b330a023b292fb30636a8d02ff0"
+  }
+}

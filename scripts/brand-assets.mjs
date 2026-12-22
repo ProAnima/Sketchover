@@ -11,7 +11,8 @@
 //   src/brand/l10n/<код>.js  общие строки студии (dist/l10n/proanima-common.<код>.json) модулем:
 //                            JSON-модули есть не во всех WebView, а сборщика нет
 //   src/brand/sketchover.png иконка продукта для «О программе» (128 px)
-//   src-tauri/icons/         значок программы: .ico, .icns и PNG 32–512 px из icons/platform/sketchover/
+//   src-tauri/icons/         значок программы: .ico и .icns из icons/platform/sketchover/ (PNG пишет
+//                            npm run installer:files)
 //   src-tauri/icons/tray/    одноцветный знак продукта для трея (sys-tray): .ico под тёмную и
 //                            светлую панель задач, шаблон для строки меню macOS
 //   src/brand/VERSION        версия бренда, с которой снята копия
@@ -42,11 +43,6 @@ copyFileSync(join(brand, 'icons', 'platform', 'sketchover', 'png', 'sketchover-1
 const platform = join(brand, 'icons', 'platform', 'sketchover');
 const appIcons = join(root, 'src-tauri', 'icons');
 for (const [from, to] of [
-  ['png/sketchover-32.png', '32x32.png'],
-  ['png/sketchover-64.png', '64x64.png'],
-  ['png/sketchover-128.png', '128x128.png'],
-  ['png/sketchover-256.png', '128x128@2x.png'],
-  ['png/sketchover-512.png', 'icon.png'],
   ['sketchover.ico', 'icon.ico'],
   ['sketchover.icns', 'icon.icns'],
 ]) {
