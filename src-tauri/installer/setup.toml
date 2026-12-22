@@ -2,9 +2,9 @@
 # (proanima-brand/setup; its README describes every field). scripts/windows-setup.mjs bakes this
 # file into the installer and packs the app into it: one Sketchover-Setup-<version>.exe.
 
-schema = 1
+schema = 2
+# The brand gives the name, the accent, the palette, the publisher and the copyright (inst-brand).
 id = "sketchover"
-name = "Sketchover"
 # No service, no driver, no firewall rule: per user, no administrator rights (inst-scope).
 scope = "user"
 # The name Tauri's NSIS installer used too: an earlier copy is found and replaced in place.
@@ -16,7 +16,6 @@ tile = "../icons/icon.png"
 layout = "compact"
 
 [theme]
-palette = "proanima"
 # The app has the dark mode only.
 mode = "dark"
 
@@ -94,6 +93,7 @@ hi = "ट्रे में रहता है और एक हॉटकी �
 ar = "ينتظر في علبة النظام ويفتح باختصار واحد"
 
 # After a first install. An update keeps the settings, so the generic text is right there.
+# \u200E in Arabic: without the mark the backquote would be drawn on the wrong side of Alt.
 [finish]
 ru = "Sketchover ждёт в трее: Alt+` открывает холст из любой программы."
 en = "Sketchover waits in the tray: Alt+` opens the canvas from any app."
@@ -105,7 +105,12 @@ zh-Hans = "Sketchover 在托盘中待命：在任何程序中按 Alt+` 即可打
 ja = "Sketchover はトレイで待機します。どのアプリからでも Alt+` でキャンバスを開けます。"
 ko = "Sketchover는 트레이에서 기다립니다. 어느 앱에서든 Alt+`로 캔버스를 엽니다."
 hi = "Sketchover ट्रे में रहता है: किसी भी ऐप से Alt+` कैनवास खोलता है।"
-ar = "ينتظر Sketchover في علبة النظام: يفتح Alt+` اللوحة من أي برنامج."
+ar = "ينتظر Sketchover في علبة النظام: يفتح Alt+`\u200E اللوحة من أي برنامج."
+
+# The window of the app is a WebView2. Windows 11 has it; on Windows 10 it may be missing, and
+# without it the app would install and never open (inst-prereq).
+[[prereq]]
+id = "webview2"
 
 # A silent update (the app's updater) must not bring back a shortcut the person removed.
 [[toggle]]

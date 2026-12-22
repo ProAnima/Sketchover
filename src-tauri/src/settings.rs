@@ -236,6 +236,18 @@ impl Settings {
             ..Settings::default()
         }
     }
+
+    /// «Удалить мои данные» (`set-data`): как при первом запуске, с новым номером установки.
+    /// Остаются две отметки, это не данные человека: без первой автозапуск включился бы снова,
+    /// без второй язык ещё раз взялся бы из установщика.
+    pub fn erased(&self) -> Settings {
+        Settings {
+            autostart_default_applied: self.autostart_default_applied,
+            setup_handoff: self.setup_handoff,
+            ..Settings::default()
+        }
+        .sanitize()
+    }
 }
 
 pub struct Store {
@@ -374,6 +386,23 @@ mod tests {
             Some(7),
             "язык из установщика второй раз не берётся"
         );
+    }
+
+    #[test]
+    fn erasing_leaves_nothing_of_the_person() {
+        let mut s = load(
+            r#"{"language":"de","keys":{"shot":"KeyP"},"autostartDefaultApplied":true,"setup.handoff":7}"#,
+        );
+        s.set_statistics(true);
+        s.onboarded = true;
+        let e = s.erased();
+        assert_ne!(e.install_id, s.install_id, "номер установки новый");
+        assert!(proanima_client::is_install_id(&e.install_id));
+        assert!(!e.statistics_asked && !e.consent().is_on());
+        assert!(e.keys.is_empty() && !e.onboarded);
+        assert_eq!(e.language, SYSTEM_LANGUAGE);
+        assert!(e.autostart_default_applied, "автозапуск сам не включится");
+        assert_eq!(e.setup_handoff, Some(7));
     }
 
     #[test]

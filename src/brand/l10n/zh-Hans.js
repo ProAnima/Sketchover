@@ -1,4 +1,4 @@
-// ProAnima Brand 2.13.31: общие строки (zh-Hans) из dist/l10n. Не править: node scripts/brand-assets.mjs
+// ProAnima Brand 2.16.1: общие строки (zh-Hans) из dist/l10n. Не править: node scripts/brand-assets.mjs
 export default {
   "settings.language.system": "跟随系统",
   "settings.title": "设置",
@@ -51,8 +51,11 @@ export default {
   "about.legal": "法律信息",
   "about.privacy": "隐私",
   "about.copy": "复制详细信息",
+  "about.feedback": "联系开发者…",
+  "about.copied": "详细信息已复制",
   "support.link": "支持本项目",
-  "support.note": "这是给工作室的自愿赠礼：不会解锁任何内容，一切仍然免费。",
+  "support.help": "提供帮助…",
+  "support.note": "支持完全自愿。所有功能均免费。",
   "licence.restore": "恢复购买",
   "licence.have_key": "我有密钥",
   "price.tax.included": "含税",

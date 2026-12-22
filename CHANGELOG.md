@@ -19,14 +19,19 @@ A security release. The updater and the network libraries move to fixed versions
 - **Legal information** in Settings, About opens the studio's legal page in the language of the app.
 - **The product website** in Settings, About opens in all eleven languages of the app.
 - **Build number** next to the version in About and in Copy details, so a support message names the exact build.
+- **Your data** in Settings, Privacy: save everything Sketchover keeps about you as one JSON file, or delete it from the computer.
+- **Support the project** in Settings, About: a way to offer help to the studio. Every feature stays free.
 - The language you pick in the Windows installer becomes the language of the app. It is taken once: later you change it in Settings.
 
 ### Changed
 
 - **Statistics, only with your consent,** now also count the length of a session and the first start after an update, as the consent question says. Without a network they wait in a file for a week at most; turning statistics off deletes it at once.
+- **About** is shorter: the product site, What's new, a letter to the developer, licences, legal information and privacy are six icons in one bar with their names on hover and focus, and Copy details sits next to the version and confirms in place.
 - **Feedback** answers the ProAnima Hub check that a person is sending it, so the form keeps working when that check is on.
 - **A new Windows installer.** Sketchover for Windows now comes as one file, `Sketchover-Setup-0.6.1.exe`, the installer every ProAnima app uses: one window in the Sketchover colours, in all 11 languages including Hindi, with a desktop shortcut you can leave out. It needs no administrator rights and installs for you alone. To remove Sketchover, use Installed apps in Windows Settings; your settings stay unless you ask to remove them too. Copies from the earlier installer are updated where they are: press Update in the app or run the new file, and Installed apps shows Sketchover once.
 - **The app icon** is now the ProAnima Sketchover icon, as in About: on the program, its shortcuts, the installers, the taskbar and the Dock.
+- **The macOS disk image** opens in the same look as the Windows installer: dark, in the Sketchover colours, with labels you can read in light and dark mode.
+- **Linux packages** describe Sketchover in the applications menu in all 11 languages, bring a sharper 512 px icon, and include the copyright notice and the licence.
 
 ## [0.6.0]
 
