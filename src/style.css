@@ -193,13 +193,51 @@ button.busy .spin { display: block; position: absolute; inset: 0; margin: auto; 
 #settings .error { margin: 0; color: var(--pa-warning); font-size: 12px; }
 .error:empty { display: none; }
 #settings .notes { white-space: pre-wrap; max-height: 160px; overflow-y: auto; user-select: text; scrollbar-width: thin; scrollbar-color: var(--pa-line-strong) transparent; }
-/* «О программе»: иконка 56, имя, версия моноширинным, копирайт, ряд ссылок. */
-.about { display: flex; align-items: center; gap: var(--pa-space-3); }
-.about img { flex: none; }
+/* «О программе» (AboutDialog бренда): шапка с копированием у версии, описание, шесть значков на
+   одной подложке — продукт слева, документы справа, — копирайт и блок поддержки. */
+.about { display: flex; flex-direction: column; gap: var(--pa-space-3); }
+.about-head { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--pa-space-3); }
 .about-name { font: 600 17px/1.35 var(--pa-font-display); }
 .about-by { font: 400 12px/1 var(--pa-font-body); color: var(--pa-muted); }
-.about-version { font: 500 12px/1.5 var(--pa-font-mono); color: var(--pa-muted); }
-.about-links { display: flex; flex-wrap: wrap; gap: 0 var(--pa-space-1); margin-inline-start: calc(-1 * var(--pa-space-2)); }
+.about-version { font: 500 12px/1.5 var(--pa-font-mono); color: var(--pa-muted); user-select: text; }
+.about-actions { position: relative; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--pa-space-1); padding: var(--pa-space-1); background: var(--pa-surface-1); border-radius: var(--pa-radius-lg); }
+.about-actions::before { content: ""; position: absolute; inset: 50% auto auto 50%; translate: -50% -50%; width: 1px; height: 18px; background: var(--pa-line-strong); }
+button.about-action { min-width: 36px; height: 36px; color: var(--pa-muted); }
+button.about-action:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--pa-accent) 12%, transparent); color: var(--pa-accent); }
+#about-copy:not([data-confirmed]) [data-icon="check"], #about-copy[data-confirmed] [data-icon="copy"] { display: none; }
+#about-copy[data-confirmed] { color: var(--pa-success); }
+/* Имя значка — сразу, над панелью, на месте описания; у копирования — под кнопкой. Стоит от края
+   своей половины, поэтому не выходит за карточку, а кнопки и высота карточки не сдвигаются. */
+button.about-action::after {
+  content: attr(aria-label); display: none; position: absolute; z-index: 1; bottom: calc(100% + 6px); width: max-content; max-width: 66%;
+  padding: 5px var(--pa-space-2); font: 500 12px/1.35 var(--pa-font-body); color: var(--pa-ink); background: var(--pa-surface-4);
+  border: 1px solid var(--pa-line-strong); border-radius: var(--pa-radius-sm); box-shadow: var(--pa-elevation-2); pointer-events: none;
+}
+button.about-action:is(:hover, :focus-visible)::after { display: block; }
+#about-copy::after { top: calc(100% + 2px); bottom: auto; inset-inline-end: 0; }
+#about-copy[data-confirmed]::after { content: attr(data-confirmed); }
+.about-actions button:nth-child(1)::after { inset-inline-start: 0; }
+.about-actions button:nth-child(2)::after { inset-inline-start: 16.6%; }
+.about-actions button:nth-child(3)::after { inset-inline-start: 33.3%; }
+.about-actions button:nth-child(4)::after { inset-inline-end: 33.3%; }
+.about-actions button:nth-child(5)::after { inset-inline-end: 16.6%; }
+.about-actions button:nth-child(6)::after { inset-inline-end: 0; }
+.about:has(.about-action:is(:hover, :focus-visible)) .about-tagline { opacity: 0; }
+.about-support { display: flex; flex-direction: column; align-items: flex-start; gap: var(--pa-space-1); padding-top: var(--pa-space-3); border-top: 1px solid var(--pa-line); }
+.about-support strong { font-weight: 600; }
+.about-support button { margin-top: var(--pa-space-1); }
+/* Пальцем не навести: подписи стоят рядом со значками, цели — 48 px. */
+@media (hover: none), (pointer: coarse) {
+  .about-actions { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .about-actions::before { display: none; }
+  .about-actions button.about-action { display: flex; align-items: center; justify-content: flex-start; gap: var(--pa-space-3); height: auto; min-height: 48px; padding: 0 var(--pa-space-3); }
+  .about-actions button.about-action::after { display: block; position: static; max-width: none; padding: 0; color: inherit; background: none; border: 0; box-shadow: none; }
+  .about-actions button:nth-child(4) { border-top: 1px solid var(--pa-line-strong); border-radius: 0; }
+  .about:has(.about-action:is(:hover, :focus-visible)) .about-tagline { opacity: 1; }
+  .about-support button { height: 48px; }
+}
+/* Видно только экранному диктору. */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 /* Клавиши: раздел раскрывается, заголовок — как у остальных разделов, со стрелкой. */
 #keys summary { cursor: pointer; min-height: 28px; display: flex; align-items: center; justify-content: space-between; gap: var(--pa-space-2); list-style: none; border-radius: var(--pa-radius-sm); }
 #keys summary::-webkit-details-marker { display: none; }

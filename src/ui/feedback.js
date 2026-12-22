@@ -18,7 +18,11 @@ const ERRORS = {
 };
 
 let dialog = null;
-let draft = { message: '', email: '', image: false };
+const emptyDraft = () => ({ message: '', email: '', image: false });
+// Предложение помочь (about-support) — своё письмо: черновик не смешивается с сообщением о проблеме.
+const drafts = { report: emptyDraft(), help: emptyDraft() };
+const TITLES = { report: 'feedback.title', help: 'support.link' };
+const QUESTIONS = { report: 'feedback.message', help: 'about.help_message' };
 let sending = false;
 
 function el(tag, className, text) {
@@ -48,11 +52,13 @@ function button(key, className, onClick) {
   return b;
 }
 
-export function openFeedback() {
+/** `report` — обратная связь, `help` — предложить помощь: без картинки холста. */
+export function openFeedback(kind) {
   if (dialog) return;
+  const draft = drafts[kind];
   dialog = el('dialog', 'dialog feedback');
   dialog.dir = isRtl() ? 'rtl' : 'ltr';
-  const title = el('h3', null, t('feedback.title'));
+  const title = el('h3', null, t(TITLES[kind]));
   title.id = 'feedback-title';
   dialog.setAttribute('aria-labelledby', title.id);
 
@@ -71,7 +77,7 @@ export function openFeedback() {
   image.checked = draft.image;
   const imageRow = el('label', 'check-row');
   imageRow.append(image, el('span', null, t('feedback.screenshot')));
-  imageRow.hidden = !hasDrawing();
+  imageRow.hidden = kind === 'help' || !hasDrawing();
 
   const status = el('p', 'error');
   status.setAttribute('role', 'alert');
@@ -82,7 +88,7 @@ export function openFeedback() {
   const later = button('action.not_now', 'text', closeFeedback);
   actions.append(later, send);
 
-  const keep = () => { draft = { message: message.value, email: email.value, image: image.checked }; };
+  const keep = () => { drafts[kind] = { message: message.value, email: email.value, image: image.checked }; };
   for (const input of [message, email, image]) input.addEventListener('input', keep);
   const ready = () => {
     send.disabled = sending || !message.value.trim();
@@ -102,7 +108,7 @@ export function openFeedback() {
       const picture = image.checked && !imageRow.hidden ? await drawingPngBase64() : null;
       const id = await api.sendFeedback(message.value, email.value, picture, lang());
       sending = false;
-      draft = { message: '', email: '', image: false };
+      drafts[kind] = emptyDraft();
       closeFeedback();
       showToast(t('feedback.sent', { id }), { tone: 'success', duration: SENT_TOAST_MS });
     } catch (code) {
@@ -121,7 +127,7 @@ export function openFeedback() {
 
   dialog.append(
     title,
-    field('feedback.message', message),
+    field(QUESTIONS[kind], message),
     field('feedback.email', email),
     imageRow,
     el('p', 'note', t('feedback.meta')),

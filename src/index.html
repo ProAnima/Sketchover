@@ -117,21 +117,30 @@
 
       <h3 data-i18n="settings.section.about"></h3>
       <div class="about">
-        <img src="brand/sketchover.png" alt="" width="56" height="56">
-        <div>
-          <div class="about-name">Sketchover <span class="about-by">by ProAnima</span></div>
-          <div id="version" class="about-version"></div>
-          <div id="copyright" class="hint"></div>
+        <div class="about-head">
+          <img src="brand/sketchover.png" alt="" width="48" height="48">
+          <div>
+            <div class="about-name">Sketchover <span class="about-by">by ProAnima</span></div>
+            <div id="version" class="about-version"></div>
+          </div>
+          <button id="about-copy" class="about-action" data-i18n-label="about.copy"><span data-icon="copy" data-icon-size="18"></span><span data-icon="check" data-icon-size="18"></span></button>
+          <span id="about-copied" class="sr-only" role="status"></span>
         </div>
-      </div>
-      <div class="about-links">
-        <button id="about-site" class="text" data-i18n="about.site"></button>
-        <button id="about-changes" class="text" data-i18n="update.whats_new"></button>
-        <button id="about-feedback" class="text" data-i18n="feedback.title"></button>
-        <button id="about-licences" class="text" data-i18n="about.licences"></button>
-        <button id="about-legal" class="text" data-i18n="about.legal"></button>
-        <button id="about-privacy" class="text" data-i18n="about.privacy"></button>
-        <button id="about-copy" class="text" data-i18n="about.copy"></button>
+        <p class="hint about-tagline" data-i18n="about.tagline"></p>
+        <div class="about-actions" role="group" data-i18n-label="settings.section.about">
+          <button id="about-site" class="about-action" data-icon="globe" data-icon-size="18" data-i18n-label="about.site"></button>
+          <button id="about-changes" class="about-action" data-icon="sparkle" data-icon-size="18" data-i18n-label="update.whats_new"></button>
+          <button id="about-feedback" class="about-action" data-icon="message-square" data-icon-size="18" data-i18n-label="about.feedback"></button>
+          <button id="about-licences" class="about-action" data-icon="scroll-text" data-icon-size="18" data-i18n-label="about.licences"></button>
+          <button id="about-legal" class="about-action" data-icon="scale" data-icon-size="18" data-i18n-label="about.legal"></button>
+          <button id="about-privacy" class="about-action" data-icon="shield-check" data-icon-size="18" data-i18n-label="about.privacy"></button>
+        </div>
+        <div class="hint"><bdi id="copyright" dir="ltr"></bdi></div>
+        <div class="about-support">
+          <strong data-i18n="support.link"></strong>
+          <p class="hint" data-i18n="support.note"></p>
+          <button id="about-support" class="secondary" data-i18n="support.help"></button>
+        </div>
       </div>
     </section>
   </div>
