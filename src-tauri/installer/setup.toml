@@ -12,6 +12,8 @@ main_exe = "sketchover.exe"
 languages = ["ru", "en", "de", "fr", "es", "pt-BR", "zh-Hans", "ja", "ko", "hi", "ar"]
 icon = "../icons/icon.ico"
 tile = "../icons/icon.png"
+# A folder and one switch: the narrow window in one column (inst-window).
+layout = "compact"
 
 [theme]
 palette = "proanima"
