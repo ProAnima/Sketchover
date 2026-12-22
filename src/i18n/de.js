@@ -74,6 +74,7 @@ export default {
   'settings.tap': 'Doppeltippen für Durchklicken',
   'settings.tap.off': 'Aus',
   'settings.reset.confirm': 'Sprache, Tasten und die übrigen Einstellungen werden auf die Standardwerte zurückgesetzt, und die Zeichenfläche wird geleert.',
+  'settings.delete.confirm': 'Einstellungen, Tasten, die Installations-ID und nicht gesendete Statistik werden von diesem Computer gelöscht, und die Zeichenfläche wird geleert. Gespeicherte Zeichnungen bleiben. Statistik auf dem Server löscht das Studio auf eine E-Mail an {email}: Hängen Sie den Export an, er enthält die Installations-ID.',
   'tour.finish': 'Jetzt zeichnen',
   'tour.welcome.title': 'Willkommen bei Sketchover',
   'tour.welcome.text': 'Zeichnen Sie direkt auf dem Bildschirm — in Calls, Demos und im Unterricht. Das Wichtigste in einer Minute.',

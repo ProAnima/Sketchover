@@ -74,6 +74,7 @@ export default {
   'settings.tap': '连按两次切换点击穿透',
   'settings.tap.off': '关闭',
   'settings.reset.confirm': '语言、按键和其他设置将恢复默认值，画布会被清空。',
+  'settings.delete.confirm': '设置、按键、安装编号和尚未发送的统计数据将从此电脑中删除，画布会被清空。已保存的图画会保留。如需删除服务器上的统计数据，请写信至 {email}，并附上导出的文件，其中有安装编号。',
   'tour.finish': '开始绘制',
   'tour.welcome.title': '欢迎使用 Sketchover',
   'tour.welcome.text': '直接在屏幕上绘制——用于通话、演示和授课。一分钟了解要点。',

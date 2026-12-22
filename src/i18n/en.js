@@ -74,6 +74,7 @@ export default {
   'settings.tap': 'Double-tap for click-through',
   'settings.tap.off': 'Off',
   'settings.reset.confirm': 'Language, keys and the other settings go back to their defaults, and the canvas is cleared.',
+  'settings.delete.confirm': 'Settings, keys, the install ID and unsent statistics will be erased from this computer, and the canvas is cleared. Saved drawings stay. The studio deletes statistics on its server if you write to {email}: attach the export, it has the install ID.',
   'tour.finish': 'Start drawing',
   'tour.welcome.title': 'Welcome to Sketchover',
   'tour.welcome.text': 'Draw right on top of your screen — on calls, in demos and lessons. Here are the essentials in one minute.',

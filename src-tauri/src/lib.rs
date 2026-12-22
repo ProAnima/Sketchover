@@ -4,6 +4,7 @@
 
 mod about;
 mod capture;
+mod data;
 mod feedback;
 mod files;
 mod hotkey;
@@ -22,7 +23,7 @@ use serde::Serialize;
 use tauri::{AppHandle, Manager, State, WebviewWindow};
 use tauri_plugin_autostart::{MacosLauncher, ManagerExt};
 
-use settings::{Store, LANGS};
+use settings::{Settings, Store, LANGS};
 
 /// Номер сборки из `build.rs`.
 const BUILD: &str = env!("SKETCHOVER_BUILD");
@@ -223,25 +224,28 @@ fn copy_details(app: AppHandle, store: State<Store>, language: String) -> Result
     about::copy(&app, text)
 }
 
-/// «Сбросить настройки»: значения по умолчанию, данные и ответы человека остаются
-/// (`Settings::reset`). Глобальные хоткеи и клавиши удержания встают сразу; интерфейс
-/// после этого перечитывает настройки.
-#[tauri::command]
-fn reset_settings(app: AppHandle, store: State<Store>, clicks: State<overlay::ClickThrough>) {
-    let fresh = store.get().reset();
+/// Настройки целиком взамен прежних, с клавишами по умолчанию: глобальные хоткеи и клавиши
+/// удержания встают сразу. Интерфейс после этого перечитывает настройки.
+fn apply_settings(app: &AppHandle, store: &Store, clicks: &overlay::ClickThrough, fresh: Settings) {
     // Сначала необязательные: на них может стоять сочетание главного по умолчанию.
     for (action, accelerator) in [
         (hotkey::Action::Mode, &fresh.hotkey_mode),
         (hotkey::Action::Hide, &fresh.hotkey_hide),
         (hotkey::Action::Show, &fresh.hotkey),
     ] {
-        if let Err(code) = hotkey::set(&app, action, accelerator) {
+        if let Err(code) = hotkey::set(app, action, accelerator) {
             eprintln!("Сброс: хоткей {} не встал ({code})", action.name());
         }
     }
     clicks.set_hold(keys::Modifier::HOLD_DEFAULT);
     clicks.set_tap(keys::Modifier::TAP_DEFAULT);
     store.update(|s| *s = fresh);
+}
+
+/// «Сбросить настройки»: данные и ответы человека остаются (`Settings::reset`).
+#[tauri::command]
+fn reset_settings(app: AppHandle, store: State<Store>, clicks: State<overlay::ClickThrough>) {
+    apply_settings(&app, &store, &clicks, store.get().reset());
 }
 
 /// Ответ на вопрос о статистике и выключатель в настройках — действует сразу.
@@ -395,6 +399,8 @@ pub fn run() {
             copy_details,
             about_licences,
             reset_settings,
+            data::export_data,
+            data::delete_data,
             set_statistics,
             set_keys,
             set_tap_key,

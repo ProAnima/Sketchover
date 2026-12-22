@@ -74,6 +74,7 @@ export default {
   'settings.tap': 'Double appui : clics traversants',
   'settings.tap.off': 'Désactivé',
   'settings.reset.confirm': 'La langue, les touches et les autres réglages reviennent aux valeurs par défaut, et le canevas est effacé.',
+  'settings.delete.confirm': 'Les réglages, les touches, l’identifiant d’installation et les statistiques non envoyées seront effacés de cet ordinateur, et le canevas sera vidé. Les dessins enregistrés restent. Le studio supprime les statistiques de son serveur sur demande à {email} : joignez l’export, il contient l’identifiant d’installation.',
   'tour.finish': 'Commencer à dessiner',
   'tour.welcome.title': 'Bienvenue dans Sketchover',
   'tour.welcome.text': 'Dessinez directement sur l’écran — en appel, en démo ou en cours. L’essentiel en une minute.',

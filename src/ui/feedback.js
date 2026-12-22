@@ -7,7 +7,7 @@ import { hasDrawing, drawingPngBase64 } from './export.js';
 import { showToast } from './toast.js';
 import { icon } from '../brand/pa-icons.js';
 
-const PRODUCT_CONTACT = 'info@proanima.net'; // name.contact бренда — запасной путь (fb-result)
+export const PRODUCT_CONTACT = 'info@proanima.net'; // name.contact бренда — запасной путь (fb-result)
 const MAX_MESSAGE = 20000;
 const SENT_TOAST_MS = 8000; // номер обращения нужно успеть прочитать
 // Коды ошибок Rust-стороны и хаба, для которых у бренда есть свой текст; остальное — «не удалось».

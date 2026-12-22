@@ -74,6 +74,7 @@ export default {
   'settings.tap': 'Toque duplo para cliques através',
   'settings.tap.off': 'Desligado',
   'settings.reset.confirm': 'O idioma, as teclas e os demais ajustes voltam ao padrão, e a área de desenho é limpa.',
+  'settings.delete.confirm': 'Os ajustes, as teclas, o identificador da instalação e as estatísticas não enviadas serão apagados deste computador, e a área de desenho será limpa. Os desenhos salvos permanecem. O estúdio apaga as estatísticas do servidor se você escrever para {email}: anexe a exportação, ela contém o identificador.',
   'tour.finish': 'Começar a desenhar',
   'tour.welcome.title': 'Bem-vindo ao Sketchover',
   'tour.welcome.text': 'Desenhe diretamente sobre a tela — em chamadas, demonstrações e aulas. O essencial em um minuto.',

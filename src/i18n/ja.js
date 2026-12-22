@@ -74,6 +74,7 @@ export default {
   'settings.tap': 'ダブルタップでクリック透過',
   'settings.tap.off': 'オフ',
   'settings.reset.confirm': '言語、キー、その他の設定が既定値に戻り、キャンバスは消去されます。',
+  'settings.delete.confirm': '設定、キー、インストール ID、未送信の統計がこのコンピューターから消去され、キャンバスも消去されます。保存した図は残ります。サーバー上の統計は {email} へのご連絡で削除します。インストール ID を含む書き出しファイルを添付してください。',
   'tour.finish': '描き始める',
   'tour.welcome.title': 'Sketchover へようこそ',
   'tour.welcome.text': '画面の上に直接描けます — 通話、デモ、授業で。要点を1分でご紹介します。',

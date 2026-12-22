@@ -56,11 +56,16 @@ fn percent_decode(s: &str) -> Option<String> {
 
 /// Диалог, привязанный к окну холста: холст — полноэкранное окно поверх всех, и диалог без
 /// владельца открылся бы под ним — невидимым и недоступным для клика.
-fn file_dialog(app: &AppHandle) -> FileDialogBuilder<tauri::Wry> {
-    let mut dialog = app.dialog().file().add_filter("PNG", &["png"]);
-    if let Some(win) = app.get_webview_window(overlay::LABEL) {
-        dialog = dialog.set_parent(&win);
+pub fn dialog_over_canvas(app: &AppHandle) -> FileDialogBuilder<tauri::Wry> {
+    let dialog = app.dialog().file();
+    match app.get_webview_window(overlay::LABEL) {
+        Some(win) => dialog.set_parent(&win),
+        None => dialog,
     }
+}
+
+fn file_dialog(app: &AppHandle) -> FileDialogBuilder<tauri::Wry> {
+    let mut dialog = dialog_over_canvas(app).add_filter("PNG", &["png"]);
     if let Ok(dir) = app.path().picture_dir() {
         dialog = dialog.set_directory(dir);
     }
