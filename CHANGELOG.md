@@ -17,6 +17,7 @@ A security release. The updater and the network libraries move to fixed versions
 - **Privacy** in Settings, About opens the studio's privacy page in the language of the app.
 - **Third-party licences** in Settings, About shows every library, font and icon set inside Sketchover with its full licence text. The list is gathered automatically each time the app is built.
 - **Legal information** in Settings, About opens the studio's legal page in the language of the app.
+- **The product website** in Settings, About opens in all eleven languages of the app.
 - **Build number** next to the version in About and in Copy details, so a support message names the exact build.
 - The language you pick in the Windows installer becomes the language of the app. It is taken once: later you change it in Settings.
 

@@ -6,10 +6,8 @@ use tauri::AppHandle;
 use tauri_plugin_clipboard_manager::ClipboardExt;
 use tauri_plugin_opener::OpenerExt;
 
-/// Языки страниц продуктов на сайте студии (бренд, `cross_promo.link.langs`); остальным — английская.
-const SITE_LANGS: [(&str, &str); 4] = [("en", "en"), ("ru", "ru"), ("es", "es"), ("zh-Hans", "zh")];
 const SITE: &str = "https://proanima.net/{lang}/products/sketchover/";
-/// Страницы о конфиденциальности и правовой информации (`about-links`) есть на всех языках
+/// Страницы сайта студии (`about-links`; бренд, `cross_promo.link.langs`) есть на всех языках
 /// набора; папки сайта для `zh-Hans` и `pt-BR` — `zh` и `pt-br`.
 const STUDIO_LANGS: [(&str, &str); 11] = [
     ("ru", "ru"),
@@ -44,7 +42,7 @@ fn localized(template: &str, langs: &[(&str, &str)], language: &str) -> String {
 /// Адрес ссылки по её виду (`site`, `changes`, `legal`, `privacy`) на языке интерфейса.
 pub fn link(kind: &str, language: &str) -> Option<String> {
     match kind {
-        "site" => Some(localized(SITE, &SITE_LANGS, language)),
+        "site" => Some(localized(SITE, &STUDIO_LANGS, language)),
         "privacy" => Some(localized(PRIVACY, &STUDIO_LANGS, language)),
         "legal" => Some(localized(LEGAL, &STUDIO_LANGS, language)),
         "changes" => Some(CHANGES.into()),
@@ -103,8 +101,8 @@ mod tests {
         );
         assert_eq!(
             link("site", "de").as_deref(),
-            Some("https://proanima.net/en/products/sketchover/"),
-            "страницы на немецком нет — английская"
+            Some("https://proanima.net/de/products/sketchover/"),
+            "страницы сайта есть на каждом языке набора"
         );
         assert!(link("changes", "en").is_some());
         assert_eq!(
