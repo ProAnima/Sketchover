@@ -141,7 +141,11 @@ jobs:
           if (Test-Path "$dir\sketchover.exe") { throw 'Программа осталась после удаления' }
           if (Test-Path "$uninstall\Sketchover") { throw 'Запись в списке программ осталась' }
           if (Test-Path "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Sketchover.lnk") { throw 'Ярлык в меню «Пуск» остался' }
-          if ((Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run').PSObject.Properties.Name -contains 'Sketchover') { throw 'Автозапуск остался' }
+          # На чистой машине ключа Run у пользователя может не быть: программа здесь запущена от
+          # администратора и включает автозапуск для всех, в HKLM.
+          $run = 'Software\Microsoft\Windows\CurrentVersion\Run'
+          "Автозапуск в HKLM: $((Get-ItemProperty "HKLM:\$run" -ErrorAction SilentlyContinue).Sketchover)"
+          if ((Get-ItemProperty "HKCU:\$run" -ErrorAction SilentlyContinue).Sketchover) { throw 'Автозапуск остался' }
           if (-not (Test-Path "$config\settings.json")) { throw 'Удаление стёрло настройки' }
 
       # ---------- macOS: из DMG в «Программы» и запуск через open, как это делает человек ----------
