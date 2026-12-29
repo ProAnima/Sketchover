@@ -31,6 +31,23 @@ impl Consent {
         self.asked = true;
     }
 
+    /// How the tick about statistics was left in the installer's window
+    /// ([`SetupChoice::statistics`](crate::SetupChoice), `inst-statistics`). Left on, it is a
+    /// "yes" and the product asks nothing; it never overrules a "no" given in the product. Taken
+    /// off, it turns statistics off, and a product that has no answer yet may ask its own question.
+    /// True when statistics were on and are off now: call `Statistics::erase` after saving.
+    pub fn take_setup(&mut self, statistics: Option<bool>) -> bool {
+        match statistics {
+            Some(true) if !self.asked => self.answer(true),
+            Some(false) if self.asked && self.enabled => {
+                self.answer(false);
+                return true;
+            }
+            _ => {}
+        }
+        false
+    }
+
     /// Settings as they were read from a file: a broken number is replaced, an unasked "yes" is
     /// not a "yes".
     pub fn repair(&mut self) {

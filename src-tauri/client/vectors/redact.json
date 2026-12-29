@@ -162,5 +162,9 @@
   {
     "text": "password: \"\"",
     "clean": "password: \"\""
+  },
+  {
+    "text": "refused address=203.0.113.7 peer=[2001:db8::17]:443 listen=127.0.0.1:80 version=1.2.3",
+    "clean": "refused address=<ip> peer=<ip> listen=127.0.0.1:80 version=1.2.3"
   }
 ]

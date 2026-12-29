@@ -1,63 +1,50 @@
-//! Язык, выбранный в установщике (ProAnima Brand, `inst-handoff`). ProAnima Setup кладёт
-//! `setup-choice.json` рядом с программой, только если человек сменил язык в окне установки.
-//! Каждый выбор берём один раз, по его `written_at`, и запоминаем в `setup.handoff`; дальше язык
-//! меняется только в настройках.
+//! Выбор из окна установщика (ProAnima Brand, `inst-handoff`, `inst-statistics`). ProAnima Setup
+//! кладёт `setup-choice.json` рядом с программой: язык, если человек его сменил, и ответ о
+//! статистике. Каждый файл берём один раз, по его `written_at`, и запоминаем в `setup.handoff`;
+//! дальше всё меняется только в настройках. Читает и проверяет файл общее ядро (`client/`).
 
-use std::fs;
 use std::path::Path;
 
-use serde::Deserialize;
+use proanima_client::SetupChoice;
 
 use crate::settings::{Store, LANGS};
 
-const FILE: &str = "setup-choice.json";
-/// В файле два коротких поля; файл больше этого — не от установщика.
-const MAX_BYTES: u64 = 4096;
-
-#[derive(Deserialize)]
-struct Choice {
-    language: String,
-    written_at: u64,
-}
-
-fn read(dir: &Path) -> Option<Choice> {
-    let path = dir.join(FILE);
-    let meta = fs::symlink_metadata(&path).ok()?;
-    if !meta.is_file() || meta.len() > MAX_BYTES {
-        return None;
-    }
-    let choice: Choice = serde_json::from_slice(&fs::read(path).ok()?).ok()?;
-    LANGS.contains(&choice.language.as_str()).then_some(choice)
-}
-
-/// Берёт новый выбор из папки `dir` в настройку `language`. Уже взятый выбор не трогает:
-/// язык, который человек потом сменил в настройках, остаётся.
-pub fn take(store: &Store, dir: &Path) {
-    let Some(choice) = read(dir) else { return };
-    if store.get().setup_handoff == Some(choice.written_at) {
-        return;
-    }
+/// Берёт новый выбор из папки `dir`. Язык, который человек потом сменил в настройках, остаётся,
+/// как и «нет» статистике, сказанное в программе. `true` — статистика была включена, а галочку в
+/// установщике сняли: очередь пора стереть.
+pub fn take(store: &Store, dir: &Path) -> bool {
+    let Some(choice) = SetupChoice::read(dir, store.get().setup_handoff) else {
+        return false;
+    };
+    let mut turned_off = false;
     store.update(|s| {
         s.setup_handoff = Some(choice.written_at);
-        s.language = choice.language;
+        if let Some(language) = choice.language.filter(|l| LANGS.contains(&l.as_str())) {
+            s.language = language;
+        }
+        turned_off = s.take_setup_statistics(choice.statistics);
     });
+    turned_off
 }
 
 /// Выбор из папки, где лежит программа: туда его кладёт установщик.
-pub fn take_beside_exe(store: &Store) {
-    let dir = std::env::current_exe()
+pub fn take_beside_exe(store: &Store) -> bool {
+    std::env::current_exe()
         .ok()
-        .and_then(|exe| exe.parent().map(Path::to_path_buf));
-    if let Some(dir) = dir {
-        take(store, &dir);
-    }
+        .and_then(|exe| exe.parent().map(|dir| take(store, dir)))
+        .unwrap_or(false)
 }
 
 #[cfg(test)]
 mod tests {
+    use std::fs;
+    use std::path::PathBuf;
+
     use super::*;
 
-    fn folder(name: &str) -> std::path::PathBuf {
+    const FILE: &str = "setup-choice.json";
+
+    fn folder(name: &str) -> PathBuf {
         let dir = std::env::temp_dir().join(format!(
             "sketchover-setup-choice-{name}-{}",
             std::process::id()
@@ -65,6 +52,12 @@ mod tests {
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
         dir
+    }
+
+    /// Включена ли статистика и отвечал ли человек: пока `asked` ложно, программа спрашивает.
+    fn answer(store: &Store) -> (bool, bool) {
+        let s = store.get();
+        (s.consent().is_on(), s.statistics_asked)
     }
 
     #[test]
@@ -106,24 +99,105 @@ mod tests {
     }
 
     #[test]
+    fn a_tick_left_on_is_the_yes_and_nothing_is_asked() {
+        let app = folder("yes");
+        let store = Store::in_memory();
+        // Язык не меняли: в файле только ответ.
+        fs::write(
+            app.join(FILE),
+            r#"{"statistics": true, "written_at": 1798500000}"#,
+        )
+        .unwrap();
+        assert!(!take(&store, &app));
+        assert_eq!(answer(&store), (true, true));
+        assert_eq!(store.get().language, "system");
+
+        // Выключили в настройках: тот же файл при следующем запуске не включает снова.
+        store.update(|s| s.set_statistics(false));
+        assert!(!take(&store, &app));
+        assert_eq!(answer(&store), (false, true));
+        let _ = fs::remove_dir_all(app);
+    }
+
+    #[test]
+    fn a_tick_taken_off_sends_nothing_and_the_question_stays() {
+        let app = folder("off");
+        let store = Store::in_memory();
+        fs::write(
+            app.join(FILE),
+            r#"{"statistics": false, "written_at": 1798500000}"#,
+        )
+        .unwrap();
+        assert!(!take(&store, &app));
+        assert_eq!(answer(&store), (false, false), "программа спросит сама");
+
+        // Раньше сказали «да», новая установка — без галочки: выключить и стереть очередь.
+        let agreed = Store::in_memory();
+        agreed.update(|s| s.set_statistics(true));
+        let id = agreed.get().install_id;
+        assert!(take(&agreed, &app));
+        assert_eq!(answer(&agreed), (false, true));
+        assert_ne!(agreed.get().install_id, id, "новый номер установки");
+        assert!(!take(&agreed, &app), "второй раз файл не берётся");
+        let _ = fs::remove_dir_all(app);
+    }
+
+    #[test]
+    fn an_earlier_no_stays_a_no() {
+        let app = folder("no");
+        let store = Store::in_memory();
+        store.update(|s| s.set_statistics(false));
+        fs::write(
+            app.join(FILE),
+            r#"{"statistics": true, "written_at": 1798500000}"#,
+        )
+        .unwrap();
+        assert!(!take(&store, &app));
+        assert_eq!(answer(&store), (false, true));
+        let _ = fs::remove_dir_all(app);
+    }
+
+    #[test]
+    fn without_an_answer_the_app_asks_as_before() {
+        let app = folder("silent");
+        let store = Store::in_memory();
+        fs::write(
+            app.join(FILE),
+            r#"{"language": "fr", "written_at": 1798500000}"#,
+        )
+        .unwrap();
+        take(&store, &app);
+        assert_eq!(store.get().language, "fr");
+        assert_eq!(answer(&store), (false, false));
+        let _ = fs::remove_dir_all(app);
+    }
+
+    #[test]
     fn anything_else_is_ignored() {
         let app = folder("junk");
         let store = Store::in_memory();
         for text in [
-            r#"{"language":"xx","written_at":1}"#.to_owned(),
-            r#"{"language":"system","written_at":1}"#.to_owned(),
             r#"{"language":"ru"}"#.to_owned(),
+            r#"{"statistics":true}"#.to_owned(),
             "not json".to_owned(),
             format!(
-                r#"{{"language":"ru","written_at":1,"pad":"{}"}}"#,
+                r#"{{"language":"ru","statistics":true,"written_at":1,"pad":"{}"}}"#,
                 "x".repeat(5000)
             ),
         ] {
             fs::write(app.join(FILE), text).unwrap();
             take(&store, &app);
         }
-        assert_eq!(store.get().language, "system");
         assert_eq!(store.get().setup_handoff, None);
+        // Незнакомый язык не берём, но остальное в файле — от установщика.
+        for (language, written_at) in [("xx", 1), ("system", 2)] {
+            let text = format!(r#"{{"language":"{language}","written_at":{written_at}}}"#);
+            fs::write(app.join(FILE), text).unwrap();
+            take(&store, &app);
+            assert_eq!(store.get().setup_handoff, Some(written_at));
+        }
+        assert_eq!(store.get().language, "system");
+        assert_eq!(answer(&store), (false, false));
         let _ = fs::remove_dir_all(app);
     }
 }

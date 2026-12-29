@@ -14,6 +14,9 @@ icon = "../icons/icon.ico"
 tile = "../icons/512x512.png"
 # A folder and one switch: the narrow window in one column (inst-window).
 layout = "compact"
+# The window asks about usage statistics with a tick above "Install" (inst-statistics). The app takes
+# the answer from setup-choice.json (src-tauri/src/setup_choice.rs) and does not ask again.
+statistics = true
 
 [theme]
 # The app has the dark mode only.

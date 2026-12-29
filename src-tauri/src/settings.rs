@@ -120,8 +120,8 @@ pub struct Settings {
     /// обучения: им показывать его не навязываем, а новой установке (файла нет) — показываем.
     #[serde(default = "already_onboarded")]
     pub onboarded: bool,
-    /// `written_at` выбора языка из установщика, который уже взят (`setup_choice.rs`,
-    /// ProAnima Brand `inst-handoff`). Ключ общий для продуктов студии.
+    /// `written_at` выбора из установщика (язык, ответ о статистике), который уже взят
+    /// (`setup_choice.rs`, ProAnima Brand `inst-handoff`). Ключ общий для продуктов студии.
     #[serde(rename = "setup.handoff", skip_serializing_if = "Option::is_none")]
     pub setup_handoff: Option<u64>,
 }
@@ -215,16 +215,27 @@ impl Settings {
     /// Ответ на вопрос о статистике или выключатель в настройках. Выключение даёт новый
     /// install_id: прежние события хаб больше не свяжет с этой установкой.
     pub fn set_statistics(&mut self, enabled: bool) {
+        self.change_consent(|consent| consent.answer(enabled));
+    }
+
+    /// Ответ из окна установщика (`inst-statistics`): «да» засчитывается, если здесь ещё не
+    /// отвечали, снятая галочка выключает. `true` — статистика была включена и выключилась.
+    pub fn take_setup_statistics(&mut self, statistics: Option<bool>) -> bool {
+        self.change_consent(|consent| consent.take_setup(statistics))
+    }
+
+    fn change_consent<T>(&mut self, change: impl FnOnce(&mut Consent) -> T) -> T {
         let mut consent = self.consent();
-        consent.answer(enabled);
+        let result = change(&mut consent);
         self.statistics_enabled = consent.enabled;
         self.statistics_asked = consent.asked;
         self.install_id = consent.install_id;
+        result
     }
 
     /// «Сбросить настройки» (`set-data`): всё по умолчанию, кроме данных и ответов человека —
     /// номера установки, ответа о статистике, пройденного обучения, решения об автозапуске и уже
-    /// взятого языка из установщика.
+    /// взятого выбора из установщика.
     pub fn reset(&self) -> Settings {
         Settings {
             install_id: self.install_id.clone(),
@@ -239,7 +250,7 @@ impl Settings {
 
     /// «Удалить мои данные» (`set-data`): как при первом запуске, с новым номером установки.
     /// Остаются две отметки, это не данные человека: без первой автозапуск включился бы снова,
-    /// без второй язык ещё раз взялся бы из установщика.
+    /// без второй язык и ответ о статистике ещё раз взялись бы из установщика.
     pub fn erased(&self) -> Settings {
         Settings {
             autostart_default_applied: self.autostart_default_applied,

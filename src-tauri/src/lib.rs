@@ -362,7 +362,8 @@ pub fn run() {
             app.set_activation_policy(tauri::ActivationPolicy::Accessory);
             let handle = app.handle();
             let store = Store::load(handle);
-            setup_choice::take_beside_exe(&store);
+            // До первого экрана и до первого события статистики.
+            let statistics_off = setup_choice::take_beside_exe(&store);
             let saved = store.get();
             let clicks = app.state::<overlay::ClickThrough>();
             clicks.set_hold(
@@ -382,6 +383,9 @@ pub fn run() {
             );
             enable_autostart_once(handle);
             stats::start(handle);
+            if statistics_off {
+                app.state::<stats::Stats>().answered(false);
+            }
             if !hotkey_ok || !std::env::args().any(|a| a == HIDDEN_ARG) {
                 overlay::show(handle);
             }
