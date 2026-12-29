@@ -102,11 +102,42 @@
         </span>
         <input type="checkbox" role="switch" class="switch" id="statistics">
       </label>
+      <!-- Номер установки (stat-number). Если выключение статистики его сменило, на месте строки стоит
+           сообщение с прежним номером, пока его не закроют: двух номеров рядом не бывает. -->
+      <div>
+        <div id="install-id" class="install-id">
+          <div class="row">
+            <span id="install-id-label" data-i18n="settings.install_id.label"></span>
+            <button id="install-id-copy" class="secondary" data-i18n="action.copy" aria-labelledby="install-id-copy install-id-label"></button>
+          </div>
+          <bdi id="install-id-number" dir="ltr"></bdi>
+          <p class="hint" data-i18n="settings.install_id.hint"></p>
+        </div>
+        <div role="status">
+          <div id="previous-id" class="install-id notice" hidden>
+            <div class="row">
+              <span id="previous-id-label" data-i18n="settings.install_id.old"></span>
+              <button id="previous-id-copy" class="secondary" data-i18n="action.copy" aria-labelledby="previous-id-copy previous-id-label"></button>
+              <button id="previous-id-close" data-i18n-tip="action.close" data-icon="x" data-icon-size="16"></button>
+            </div>
+            <bdi id="previous-id-number" dir="ltr"></bdi>
+            <p id="previous-id-hint" class="hint"></p>
+          </div>
+        </div>
+      </div>
       <p class="hint" data-i18n="consent.updates"></p>
       <button id="export-data" class="text" data-i18n="settings.data.export"></button>
       <button id="delete-data" class="text" data-i18n="settings.data.delete" aria-controls="delete-confirm" aria-expanded="false"></button>
       <div id="delete-confirm" class="confirm" hidden>
-        <p id="delete-note"></p>
+        <p data-i18n="settings.delete.confirm"></p>
+        <div id="delete-id" class="install-id">
+          <div class="row">
+            <span id="delete-id-label"></span>
+            <button id="delete-id-copy" class="secondary" data-i18n="action.copy" aria-labelledby="delete-id-copy delete-id-label"></button>
+          </div>
+          <bdi id="delete-id-number" dir="ltr"></bdi>
+          <p id="delete-id-hint" class="hint"></p>
+        </div>
         <div class="confirm-actions">
           <button id="delete-cancel" class="text" data-i18n="action.not_now"></button>
           <button id="delete-apply" class="danger" data-i18n="settings.data.delete"></button>

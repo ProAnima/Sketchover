@@ -47,6 +47,22 @@ statistics.erase();                                       // turned off: after t
 statistics.finish(&settings.consent());                   // when the product closes
 ```
 
+The installer's window may have asked already (`inst-statistics`). The product takes that answer once,
+at its start, before the first screen and before the loop above:
+
+```rust
+if let Some(choice) = SetupChoice::read(program_dir, settings.setup_handoff) {
+    let turned_off = consent.take_setup(choice.statistics); // a "yes" is dated choice.written_at
+    settings.save(&consent, choice.written_at);             // setup.handoff: this file is taken
+    if turned_off { statistics.erase(); }
+}
+if !consent.asked { ask(); }                              // the last step of the first run
+```
+
+`choice.language` and `choice.theme` are what the person changed there (`inst-handoff`); the product
+takes the ones it knows. Whatever the installer said, `!consent.asked` alone decides whether the
+product asks.
+
 - Before the answer nothing is recorded, on the disk or in memory. The first `launch` is the one
   after the "yes".
 - `Consent::answer` changes the install's number when statistics are turned off. Events recorded
@@ -111,7 +127,8 @@ names the product and nothing about the computer. Do not log its errors with the
 ## Other languages
 
 `vectors/` holds the examples every implementation checks: the hub's task (`human.json`), the
-addresses and refusals of the form (`feedback.json`), what redaction leaves (`redact.json`).
+addresses and refusals of the form (`feedback.json`), what redaction leaves (`redact.json`), the
+installer's file and what its answer does to the one the product has (`setup.json`).
 Nearspan (Go, Dart), Arkvory (TypeScript) and Plotale (Kotlin) keep their own code and test it
 against them.
 

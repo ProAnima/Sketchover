@@ -179,7 +179,14 @@ fn push(out: &mut String, text: &str, next: Next) -> Next {
             return Next::Plain;
         }
     }
-    out.push_str(&word(text));
+    // `address=203.0.113.7`, as a log writes its fields.
+    match text.split_once('=') {
+        Some((name, value)) if is_network_address(value) => {
+            out.push_str(name);
+            out.push_str("=<ip>");
+        }
+        _ => out.push_str(&word(text)),
+    }
     if is_secret(text) {
         Next::Named
     } else {

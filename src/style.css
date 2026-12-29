@@ -184,6 +184,23 @@ button.busy .spin { display: block; position: absolute; inset: 0; margin: auto; 
 .confirm p { margin: 0; }
 .confirm-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--pa-space-2); }
 .confirm-actions button { height: 28px; }
+/* Номер установки (InstallNumber бренда): в строке, в сообщении о прежнем и в вопросе об удалении.
+   Номер всегда слева направо, но стоит у начала строки, и в арабском тоже. */
+.install-id { display: flex; flex-direction: column; gap: 2px; }
+.install-id .row > span { flex: 1; min-width: 0; }
+.install-id button { flex: none; height: 28px; }
+.install-id bdi { align-self: flex-start; font: 500 12px/1.6 var(--pa-font-mono); overflow-wrap: anywhere; user-select: all; }
+.install-id .hint { user-select: text; }
+/* Сообщение в строке (pa-banner бренда): тон несут точка-ядро, рамка и слабая заливка. */
+.notice {
+  position: relative; padding: var(--pa-space-1) var(--pa-space-2) var(--pa-space-3); padding-inline-start: 28px;
+  background: color-mix(in srgb, var(--pa-info) 9%, transparent); border: 1px solid var(--pa-info); border-radius: var(--pa-radius-md);
+}
+.notice::before { content: ""; position: absolute; top: 16px; inset-inline-start: 10px; width: 8px; height: 8px; border-radius: 50%; background: var(--pa-info); }
+.notice .row > span { font-weight: 500; }
+#settings .notice .row { gap: var(--pa-space-1); }
+/* Вопрос об удалении называет номер сам: сообщение на это время уходит, чтобы номер был один. */
+#settings:has(#delete-confirm:not([hidden])) .notice { display: none; }
 /* Обновление: состояние с знаком ожидания, тонкая полоса загрузки (pa-progress). */
 #update-status { display: flex; align-items: center; gap: var(--pa-space-2); min-width: 0; }
 .progress { flex: none; height: 2px; background: var(--pa-line); border-radius: 2px; overflow: hidden; }

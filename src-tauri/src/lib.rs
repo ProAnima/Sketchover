@@ -41,6 +41,24 @@ struct GlobalKey {
     ok: bool,
 }
 
+/// Номер установки для «Конфиденциальности» (`stat-number`).
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct InstallIds {
+    install_id: String,
+    /// Номер до выключения статистики, пока человек не закрыл сообщение о нём.
+    previous_install_id: Option<String>,
+}
+
+impl InstallIds {
+    fn of(store: &Store) -> Self {
+        Self {
+            install_id: store.get().install_id,
+            previous_install_id: store.previous_id(),
+        }
+    }
+}
+
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 struct AppInfo {
@@ -63,6 +81,8 @@ struct AppInfo {
     statistics_enabled: bool,
     /// Ответил ли человек на вопрос о статистике: нет — интерфейс спросит.
     statistics_asked: bool,
+    #[serde(flatten)]
+    install_ids: InstallIds,
     keys: BTreeMap<String, String>,
     hold_key: String,
     tap_key: String,
@@ -99,6 +119,7 @@ fn get_settings(app: AppHandle, store: State<Store>, hotkeys: State<hotkey::Hotk
         updates_channel: s.updates_channel,
         statistics_enabled: s.statistics_enabled,
         statistics_asked: s.statistics_asked,
+        install_ids: InstallIds::of(&store),
         keys: s.keys,
         hold_key: s.hold_key,
         tap_key: s.tap_key,
@@ -248,11 +269,33 @@ fn reset_settings(app: AppHandle, store: State<Store>, clicks: State<overlay::Cl
     apply_settings(&app, &store, &clicks, store.get().reset());
 }
 
-/// Ответ на вопрос о статистике и выключатель в настройках — действует сразу.
+/// Ответ на вопрос о статистике и выключатель в настройках — действует сразу. После выключения
+/// номер установки другой, прежний окно показывает.
 #[tauri::command]
-fn set_statistics(store: State<Store>, stats: State<stats::Stats>, enabled: bool) {
-    store.update(|s| s.set_statistics(enabled));
+fn set_statistics(store: State<Store>, stats: State<stats::Stats>, enabled: bool) -> InstallIds {
+    store.answer(|s| s.set_statistics(enabled));
     stats.answered(enabled);
+    InstallIds::of(&store)
+}
+
+/// Номер установки — в буфер обмена: нынешний или прежний, из сообщения.
+#[tauri::command]
+fn copy_install_id(app: AppHandle, store: State<Store>, previous: bool) -> Result<(), String> {
+    let ids = InstallIds::of(&store);
+    let id = if previous {
+        ids.previous_install_id.ok_or("invalid")?
+    } else {
+        ids.install_id
+    };
+    about::copy(&app, id)
+}
+
+/// Сообщение о прежнем номере закрыли: больше он нигде не хранится. В ответе может быть номер,
+/// который был ещё раньше и чьё сообщение не закрывали.
+#[tauri::command]
+fn forget_previous_install_id(store: State<Store>) -> InstallIds {
+    store.forget_previous_id();
+    InstallIds::of(&store)
 }
 
 /// Переназначенные клавиши холста целиком; интерфейсу не доверяем — проверяем форму.
@@ -362,7 +405,8 @@ pub fn run() {
             app.set_activation_policy(tauri::ActivationPolicy::Accessory);
             let handle = app.handle();
             let store = Store::load(handle);
-            setup_choice::take_beside_exe(&store);
+            // До первого экрана и до первого события статистики.
+            let statistics_off = setup_choice::take_beside_exe(&store);
             let saved = store.get();
             let clicks = app.state::<overlay::ClickThrough>();
             clicks.set_hold(
@@ -382,6 +426,9 @@ pub fn run() {
             );
             enable_autostart_once(handle);
             stats::start(handle);
+            if statistics_off {
+                app.state::<stats::Stats>().answered(false);
+            }
             if !hotkey_ok || !std::env::args().any(|a| a == HIDDEN_ARG) {
                 overlay::show(handle);
             }
@@ -402,6 +449,8 @@ pub fn run() {
             data::export_data,
             data::delete_data,
             set_statistics,
+            copy_install_id,
+            forget_previous_install_id,
             set_keys,
             set_tap_key,
             set_hold_key,

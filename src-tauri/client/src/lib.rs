@@ -6,6 +6,7 @@
 //!
 //! - [`Consent`]: the person's answer and the install's random number (`stat-consent`,
 //!   `stat-switch`, `stat-install`);
+//! - [`SetupChoice`]: the answer given already in the installer's window (`inst-statistics`);
 //! - [`Statistics`]: the launch, the heartbeats, the session, and the queue they wait in
 //!   without a network (`stat-events`, `stat-queue`);
 //! - [`feedback`]: the form, its limits, the task that shows a person sends it (`fb-*`);
@@ -22,11 +23,13 @@ mod hub;
 mod human;
 mod queue;
 mod redact;
+mod setup;
 mod statistics;
 
 pub use consent::{is_install_id, new_install_id, Consent};
 pub use hub::{Hub, Reply, Request, Transport, Unreachable, MAX_REPLY_BYTES};
 pub use redact::{redact, redact_names};
+pub use setup::SetupChoice;
 pub use statistics::{Statistics, BEAT};
 
 #[cfg(test)]

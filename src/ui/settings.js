@@ -22,7 +22,7 @@ let onRelabel = () => {};
 function applyLanguage() {
   translatePage();
   panel.dir = isRtl() ? 'rtl' : 'ltr';
-  $('#delete-note').textContent = t('settings.delete.confirm', { email: PRODUCT_CONTACT });
+  showInstallIds();
   relabelAbout();
   relabelUpdates();
   onRelabel();
@@ -55,7 +55,49 @@ export function setStatistics(enabled) {
   info.statisticsEnabled = enabled;
   info.statisticsAsked = true;
   showStatistics(enabled);
-  api.setStatistics(enabled).catch(() => { info.statisticsEnabled = was; showStatistics(was); });
+  api.setStatistics(enabled).then(
+    (ids) => { Object.assign(info, ids); showInstallIds(); },
+    () => { info.statisticsEnabled = was; showStatistics(was); },
+  );
+}
+
+// Пока статистика выключена, а сообщение о прежнем номере не закрыто, отправленное лежит под ним:
+// его и называет вопрос об удалении.
+const deletesPrevious = () => !info.statisticsEnabled && Boolean(info.previousInstallId);
+
+// Номер установки или, пока не закрыто сообщение, прежний (stat-number, stat-number-old).
+function showInstallIds() {
+  const { installId, previousInstallId } = info;
+  $('#install-id').hidden = !installId || Boolean(previousInstallId);
+  $('#install-id-number').textContent = installId;
+  $('#previous-id').hidden = !previousInstallId;
+  $('#previous-id-number').textContent = previousInstallId ?? '';
+  $('#delete-id').hidden = !installId;
+  $('#delete-id-label').textContent = t(deletesPrevious() ? 'settings.install_id.old' : 'settings.install_id.label');
+  $('#delete-id-number').textContent = deletesPrevious() ? previousInstallId : installId;
+  for (const id of ['previous', 'delete']) {
+    $(`#${id}-id-hint`).textContent = t('settings.install_id.old_hint', { email: PRODUCT_CONTACT });
+  }
+}
+
+function copyInstallId(previous) {
+  api.copyInstallId(previous).then(
+    () => showToast(t('settings.install_id.copied'), { tone: 'success' }),
+    (e) => { console.error(e); showError(t('file.copyFailed')); },
+  );
+}
+
+function initInstallIds() {
+  $('#install-id-copy').addEventListener('click', () => copyInstallId(false));
+  $('#previous-id-copy').addEventListener('click', () => copyInstallId(true));
+  $('#delete-id-copy').addEventListener('click', () => copyInstallId(deletesPrevious()));
+  $('#previous-id-close').addEventListener('click', () => {
+    api.forgetPreviousInstallId().then((ids) => {
+      Object.assign(info, ids);
+      showInstallIds();
+      if (!info.previousInstallId) $('#install-id-copy').focus(); // кнопка с фокусом исчезла вместе с сообщением
+    }, (e) => showError(String(e)));
+  });
 }
 
 /* ---------- сброс и свои данные ---------- */
@@ -120,6 +162,7 @@ export function initSettings(appInfo, { relabel, tour }) {
   });
   showStatistics(info.statisticsEnabled);
   $('#statistics').addEventListener('change', (e) => setStatistics(e.target.checked));
+  initInstallIds();
   initData();
   $('#quit').addEventListener('click', () => api.quit());
   initAbout(info);

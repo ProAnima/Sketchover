@@ -6,10 +6,14 @@ All notable changes to Sketchover. The release workflow takes the notes for each
 
 ### Added
 
+- **Windows:** the installer asks about usage statistics with a tick above "Install". Leave it on and Sketchover does not ask again; take it off and nothing is sent, Sketchover asks once itself. An answer you gave in Sketchover before stays, and you can change it in Settings, Privacy.
+- **Install number** in Settings, Privacy: the random number of this install, with a Copy button. The studio finds the statistics of this install by it if you ask for them to be deleted. Turning statistics off gives the install a new number, so Sketchover shows the previous one until you close the message, and "Delete my data" shows the number before it erases anything.
 - **Linux:** Sketchover has a page in the software centre (GNOME Software, KDE Discover) with its description in eleven languages, and a sharp icon in every size.
 
 ### Changed
 
+- **Windows:** the installer is built from ProAnima Setup of ProAnima Brand 2.19.0.
+- The texts about statistics, update checks and feedback name everything that is sent: the architecture, the update channel and the random install number too.
 - **Linux:** the licence and the notice of the `.rpm` are in `/usr/share/licenses/sketchover/`, where Fedora and openSUSE look for them.
 
 ## [0.6.1]
