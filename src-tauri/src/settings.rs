@@ -3,7 +3,7 @@
 use std::collections::BTreeMap;
 use std::fs;
 use std::path::PathBuf;
-use std::sync::Mutex;
+use std::sync::{Mutex, MutexGuard};
 
 use proanima_client::Consent;
 use serde::{Deserialize, Serialize};
@@ -213,24 +213,29 @@ impl Settings {
     }
 
     /// Ответ на вопрос о статистике или выключатель в настройках. Выключение даёт новый
-    /// install_id: прежние события хаб больше не свяжет с этой установкой.
-    pub fn set_statistics(&mut self, enabled: bool) {
-        self.change_consent(|consent| consent.answer(enabled));
+    /// install_id: прежние события хаб больше не свяжет с этой установкой. Возвращает прежний
+    /// номер, если он сменился.
+    pub fn set_statistics(&mut self, enabled: bool) -> Option<String> {
+        self.change_consent(|consent| consent.answer(enabled))
     }
 
     /// Ответ из окна установщика (`inst-statistics`): «да» засчитывается, если здесь ещё не
-    /// отвечали, снятая галочка выключает. `true` — статистика была включена и выключилась.
-    pub fn take_setup_statistics(&mut self, statistics: Option<bool>) -> bool {
-        self.change_consent(|consent| consent.take_setup(statistics))
+    /// отвечали, снятая галочка выключает. Возвращает прежний номер, если статистика была
+    /// включена и выключилась.
+    pub fn take_setup_statistics(&mut self, statistics: Option<bool>) -> Option<String> {
+        self.change_consent(|consent| {
+            consent.take_setup(statistics);
+        })
     }
 
-    fn change_consent<T>(&mut self, change: impl FnOnce(&mut Consent) -> T) -> T {
+    fn change_consent(&mut self, change: impl FnOnce(&mut Consent)) -> Option<String> {
         let mut consent = self.consent();
-        let result = change(&mut consent);
+        change(&mut consent);
         self.statistics_enabled = consent.enabled;
         self.statistics_asked = consent.asked;
-        self.install_id = consent.install_id;
-        result
+        let previous = std::mem::replace(&mut self.install_id, consent.install_id);
+        (previous != self.install_id && proanima_client::is_install_id(&previous))
+            .then_some(previous)
     }
 
     /// «Сбросить настройки» (`set-data`): всё по умолчанию, кроме данных и ответов человека —
@@ -264,6 +269,9 @@ impl Settings {
 pub struct Store {
     path: Option<PathBuf>,
     data: Mutex<Settings>,
+    /// Прежние номера установки, последний в конце: каждый ждёт, пока человек не закроет сообщение
+    /// о нём (`stat-number-old`). Только в памяти: в `Settings` они попали бы в файл и в выгрузку.
+    previous_ids: Mutex<Vec<String>>,
 }
 
 impl Store {
@@ -284,6 +292,7 @@ impl Store {
         let store = Self {
             path,
             data: Mutex::new(settings),
+            previous_ids: Mutex::default(),
         };
         if changed {
             store.save();
@@ -297,6 +306,7 @@ impl Store {
         Self {
             path: None,
             data: Mutex::new(Settings::default()),
+            previous_ids: Mutex::default(),
         }
     }
 
@@ -307,6 +317,30 @@ impl Store {
     pub fn update(&self, change: impl FnOnce(&mut Settings)) {
         change(&mut self.data.lock().unwrap_or_else(|e| e.into_inner()));
         self.save();
+    }
+
+    /// Изменение с ответом о статистике: оно возвращает прежний номер установки, если тот
+    /// сменился, и номер остаётся для сообщения. `true` — сменился.
+    pub fn answer(&self, change: impl FnOnce(&mut Settings) -> Option<String>) -> bool {
+        let mut previous = None;
+        self.update(|s| previous = change(s));
+        let changed = previous.is_some();
+        self.previous_ids().extend(previous);
+        changed
+    }
+
+    /// Прежний номер для сообщения: последний, о котором его ещё не закрыли.
+    pub fn previous_id(&self) -> Option<String> {
+        self.previous_ids().last().cloned()
+    }
+
+    /// Сообщение закрыли: следующим показывается номер, который был до него, если он есть.
+    pub fn forget_previous_id(&self) {
+        self.previous_ids().pop();
+    }
+
+    fn previous_ids(&self) -> MutexGuard<'_, Vec<String>> {
+        self.previous_ids.lock().unwrap_or_else(|e| e.into_inner())
     }
 
     fn save(&self) {
@@ -487,6 +521,66 @@ mod tests {
         let second = s.install_id.clone();
         s.set_statistics(true);
         assert_eq!(s.install_id, second);
+    }
+
+    #[test]
+    fn the_previous_number_is_told_only_when_it_was_replaced() {
+        let mut s = Settings::default().sanitize();
+        assert_eq!(
+            s.set_statistics(false),
+            None,
+            "первое «нет» номер не меняет"
+        );
+        assert_eq!(s.set_statistics(true), None);
+        let first = s.install_id.clone();
+        assert_eq!(s.set_statistics(false), Some(first));
+        assert_eq!(s.set_statistics(false), None, "второе «нет» — тоже");
+
+        let mut numberless = Settings::default();
+        assert_eq!(
+            numberless.set_statistics(false),
+            None,
+            "номера не было — показывать нечего"
+        );
+        assert!(proanima_client::is_install_id(&numberless.install_id));
+    }
+
+    #[test]
+    fn the_previous_number_waits_in_memory_and_not_in_the_file() {
+        let folder =
+            std::env::temp_dir().join(format!("sketchover-previous-id-{}", std::process::id()));
+        let file = folder.join("settings.json");
+        let store = Store {
+            path: Some(file.clone()),
+            ..Store::in_memory()
+        };
+        store.update(|s| *s = Settings::default().sanitize());
+        store.answer(|s| s.set_statistics(true));
+        assert_eq!(store.previous_id(), None);
+
+        let first = store.get().install_id;
+        assert!(fs::read_to_string(&file).unwrap().contains(&first));
+        assert!(store.answer(|s| s.set_statistics(false)));
+        assert_eq!(store.previous_id().as_ref(), Some(&first));
+        let saved = fs::read_to_string(&file).unwrap();
+        assert!(!saved.contains(&first), "прежний номер в файл не попадает");
+        assert!(saved.contains(&store.get().install_id));
+
+        // Включили снова или сбросили настройки: сообщение ждёт, пока его не закроют.
+        assert!(!store.answer(|s| s.set_statistics(true)));
+        store.update(|s| *s = s.reset());
+        assert_eq!(store.previous_id().as_ref(), Some(&first));
+
+        // Выключили ещё раз, не закрыв сообщение: первый номер не теряется, он покажется вторым.
+        store.answer(|s| s.set_statistics(true));
+        let second = store.get().install_id;
+        assert!(store.answer(|s| s.set_statistics(false)));
+        assert_eq!(store.previous_id(), Some(second));
+        store.forget_previous_id();
+        assert_eq!(store.previous_id(), Some(first));
+        store.forget_previous_id();
+        assert_eq!(store.previous_id(), None);
+        let _ = fs::remove_dir_all(folder);
     }
 
     #[test]

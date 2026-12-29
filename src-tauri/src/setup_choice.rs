@@ -11,20 +11,19 @@ use crate::settings::{Store, LANGS};
 
 /// Берёт новый выбор из папки `dir`. Язык, который человек потом сменил в настройках, остаётся,
 /// как и «нет» статистике, сказанное в программе. `true` — статистика была включена, а галочку в
-/// установщике сняли: очередь пора стереть.
+/// установщике сняли: очередь пора стереть, а прежний номер установки ждёт в `store`, чтобы окно
+/// его показало.
 pub fn take(store: &Store, dir: &Path) -> bool {
     let Some(choice) = SetupChoice::read(dir, store.get().setup_handoff) else {
         return false;
     };
-    let mut turned_off = false;
-    store.update(|s| {
+    store.answer(|s| {
         s.setup_handoff = Some(choice.written_at);
         if let Some(language) = choice.language.filter(|l| LANGS.contains(&l.as_str())) {
             s.language = language;
         }
-        turned_off = s.take_setup_statistics(choice.statistics);
-    });
-    turned_off
+        s.take_setup_statistics(choice.statistics)
+    })
 }
 
 /// Выбор из папки, где лежит программа: туда его кладёт установщик.
@@ -113,7 +112,7 @@ mod tests {
         assert_eq!(store.get().language, "system");
 
         // Выключили в настройках: тот же файл при следующем запуске не включает снова.
-        store.update(|s| s.set_statistics(false));
+        store.answer(|s| s.set_statistics(false));
         assert!(!take(&store, &app));
         assert_eq!(answer(&store), (false, true));
         let _ = fs::remove_dir_all(app);
@@ -130,14 +129,17 @@ mod tests {
         .unwrap();
         assert!(!take(&store, &app));
         assert_eq!(answer(&store), (false, false), "программа спросит сама");
+        assert_eq!(store.previous_id(), None, "номер не менялся");
 
-        // Раньше сказали «да», новая установка — без галочки: выключить и стереть очередь.
+        // Раньше сказали «да», новая установка — без галочки: выключить, стереть очередь и
+        // показать прежний номер.
         let agreed = Store::in_memory();
-        agreed.update(|s| s.set_statistics(true));
+        agreed.answer(|s| s.set_statistics(true));
         let id = agreed.get().install_id;
         assert!(take(&agreed, &app));
         assert_eq!(answer(&agreed), (false, true));
         assert_ne!(agreed.get().install_id, id, "новый номер установки");
+        assert_eq!(agreed.previous_id(), Some(id));
         assert!(!take(&agreed, &app), "второй раз файл не берётся");
         let _ = fs::remove_dir_all(app);
     }
@@ -146,7 +148,7 @@ mod tests {
     fn an_earlier_no_stays_a_no() {
         let app = folder("no");
         let store = Store::in_memory();
-        store.update(|s| s.set_statistics(false));
+        store.answer(|s| s.set_statistics(false));
         fs::write(
             app.join(FILE),
             r#"{"statistics": true, "written_at": 1798500000}"#,
@@ -154,6 +156,7 @@ mod tests {
         .unwrap();
         assert!(!take(&store, &app));
         assert_eq!(answer(&store), (false, true));
+        assert_eq!(store.previous_id(), None);
         let _ = fs::remove_dir_all(app);
     }
 
